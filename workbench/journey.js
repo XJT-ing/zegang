@@ -150,9 +150,9 @@ function portableState(withCV){
   const out={format:1,kind:shelfKind,history:[...tracked.values()].map(cleanRecord)};
   if(!withCV)return out;
   if(s.selected.some(j=>j.source!=='market'))throw Error('只支持近期岗位的求职草稿，请先导出外部岗位或研究快照的简历。');
-  const {city,direction,degree,days,year,months,mode,area}=s.prefs;
+  const {city,direction,degree,days,year,months,mode,area,withHistory}=s.prefs;
   if(s.versions.length&&!s.versions.every(v=>s.selected.some(j=>j.id===v.job.id)))throw Error('请先核对已选岗位。');
-  out.draft={resume:s.resume,prefs:{city,direction,degree,days,year,months,mode,area},selected:s.selected.map(j=>j.id),
+  out.draft={resume:s.resume,prefs:{city,direction,degree,days,year,months,mode,area,withHistory},selected:s.selected.map(j=>j.id),
     questions:s.questions.map(q=>({label:q.label,term:q.term,question:q.question,hint:q.hint,ids:q.scope.map(j=>j.id)})),
     answers:s.answers,pending:s.pending,index:s.index,tab:s.tab,
     versions:s.versions.map(v=>({id:v.job.id,text:v.text,facts:v.facts}))};
@@ -188,16 +188,16 @@ function checkedDraft(d,jobs){
     if(v.id!==job.id||!Array.isArray(v.facts)||v.facts.length>4)fail();
     const facts=v.facts.map(f=>{
       if(!Number.isInteger(f.source)||!answers[f.source]?.ids.includes(job.id)||typeof f.enabled!=='boolean')fail();
-      return {source:f.source,enabled:f.enabled,text:checkStr(f.text,1000),anchor:checkStr(f.anchor||'',40000)};
+      return {source:f.source,enabled:f.enabled,text:checkStr(f.text,1000),anchor:checkStr(f.anchor||'',40000),after:f.after===true};
     });
-    return {job,organized:prioritize(d.resume,job),text:checkStr(v.text,40000),confirmed:false,facts};
+    return {job,organized:organizeDraft(d.resume,job),text:checkStr(v.text,40000),confirmed:false,facts};
   });
   const position=(k,n)=>Number.isInteger(k)&&k>=0&&k<n?k:0;
   return {selected,questions,answers,pending,versions,tab:position(d.tab,versions.length),index:position(d.index,questions.length)};
 }
 function cleanPrefs(p){
   const num=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max?n:0;
-  return {city:checkStr(p.city,80),direction:checkStr(p.direction,120),area:checkStr(p.area||'',40),
+  return {withHistory:p.withHistory===true,city:checkStr(p.city,80),direction:checkStr(p.direction,120),area:checkStr(p.area||'',40),
     days:num(p.days,7),months:num(p.months,12),year:p.year>=2000?num(p.year,2099):0,
     degree:['大专','本科','硕士','博士'].includes(p.degree)?p.degree:'',mode:p.mode==='strict'?'strict':'smart',source:'market'};
 }

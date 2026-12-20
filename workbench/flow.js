@@ -157,6 +157,12 @@ function followup(action) {
 function joinFact(action,result) {
   return [action,result].map(v=>v.trim().replace(/[。！；，,;]+$/,'')).filter(Boolean).join('。')+'。';
 }
+// PDF and Word imports sometimes lose list markers. Only treat explicit
+// first-person task sentences as standalone points in that case.
+function projectPoint(line){
+  return /^\s*(?:[•●▪◦◆➢]|[-*]\s)\s*\S/.test(line)||
+    /^\s*(?:我(?!们)|本人|个人贡献[：:]|个人职责[：:]|主要负责|独立(?:完成|负责|实现|开发|设计)|负责(?:用|使用|开发|实现|设计)).{4,}[。；.!！]$/.test(line);
+}
 // Only move intact, unambiguous title/date/bullets blocks inside project sections.
 // If a boundary is uncertain, keep the entire input unchanged.
 function prioritize(text, job) {
@@ -169,7 +175,7 @@ function prioritize(text, job) {
   const blocks=[];
   let current=null;
   for (const line of rows.slice(begin,end)) {
-    const point=/^\s*(?:[•●▪◦◆➢]|[-*]\s)/.test(line);
+    const point=projectPoint(line);
     const continuation=!line.trim() || /^.{1,8}[：:]\s*(?:[a-z]+\.)/i.test(line) || /^(?:项目链接|项目地址|代码链接|代码地址|项目仓库|https?:\/\/)/i.test(line.trim());
     if (point || continuation) {
       if (!current && (point||line.trim())) return unaltered;
@@ -192,33 +198,80 @@ function prioritize(text, job) {
       b.score=[...ev.values()].reduce((sum,x)=>sum+x.weight*(job.required?.includes(x.term)?6:4),0)+Math.min(2,b.score/5);
     }
   }
-  const best=blocks.reduce((a,b)=>b.score>a.score?b:a);
-  if (best===blocks[0]) return unaltered;
-  const ordered=[best,...blocks.filter(b=>b!==best)].flatMap(b=>b.lines);
+  const ranked=[...blocks].sort((a,b)=>b.score-a.score);
+  const best=ranked[0];
+  if(ranked.every((b,i)=>b===blocks[i]))return unaltered;
+  const ordered=ranked.flatMap(b=>b.lines);
   if (ordered.length!==end-begin) return unaltered;
   return {text:[...rows.slice(0,begin),...ordered,...rows.slice(end)].join('\n'),moved:best.lines[0],count:blocks.length};
+}
+
+// Reorder simple enumeration items only. Leave proficiency groups, narrative
+// sentences, qualifications and descriptions containing commas intact.
+function organizeDraft(text,job){
+  const organized=prioritize(text,job);
+  if(!job.supported)return organized;
+  const rows=organized.text.split('\n');
+  const header=/^(?:专业技能|技能特长|技术技能|技术栈|技能清单|技能|工具)[：:]?$/;
+  for(let i=0;i<rows.length;i++){
+    const match=rows[i].match(/^(\s*(?:专业技能|技能特长|技术技能|技术栈|技能清单|技能|工具)\s*[：:]\s*)(.+)$/);
+    const list=match?.[2]||rows[i];
+    if(!match&&!header.test(rows[i-1]?.trim()||''))continue;
+    const parts=list.split('、');
+    if(parts.length<2||parts.some(t=>!t.trim()||t.length>26||/[，,。；;:：()（）\[\]【】]|熟悉|精通|了解|掌握|基础|入门|负责|完成|未用/.test(t)))continue;
+    const order=parts.map(value=>{
+      const hits=job.matched.filter(t=>mentionAt(value,t)>=0);
+      return {value,score:Math.max(0,...hits.map(t=>needWeight(job,t)+(job.supported.includes(t)?2:0)))};
+    }).sort((a,b)=>b.score-a.score);
+    const next=order.map(x=>x.value).join('、');
+    if(next===list)continue;
+    rows[i]=(match?.[1]||'')+next;
+    organized.skillsFirst=order.filter(x=>x.score>0).slice(0,4).map(x=>x.value);
+  }
+  organized.text=rows.join('\n');
+  return organized;
+}
+function draftCoverage(output,job){
+  const text=[output.text,...output.highlights].join('\n');
+  const keys=usefulTerms(job),found=personalEvidence(text,keys).active;
+  const action=keys.filter(t=>found.get(t)?.inAction);
+  const required=keys.filter(t=>job.required?.includes(t));
+  const missing=required.filter(t=>!action.includes(t));
+  const strongest=[...found.values()].filter(e=>e.inAction).sort((a,b)=>needWeight(job,b.term)-needWeight(job,a.term))[0];
+  const proof=usableLines(text).some(t=>ownership(t)!=='分工待核实'&&diagnosisResult.test(t));
+  const normalized=text.split('\n').map(t=>norm(t.replace(/^\s*[•●▪◦◆➢*\-]\s*/,''))).filter(t=>t.length>=12);
+  const repeated=normalized.length-new Set(normalized).size;
+  return {action,required,missing,strongest,proof,repeated};
 }
 
 // Resolve a replacement by exact bullet text at confirm/export time.
 // Never rely on a line number after the user edits or reorders the body.
 function bulletLines(text) {
   const rows=text.split('\n');
-  return rows.filter((t,i)=>/^\s*(?:[•●▪◦◆➢]|[-*]\s)\s*\S/.test(t) &&
+  return rows.filter((t,i)=>projectPoint(t) &&
     rows.indexOf(t)===i && rows.lastIndexOf(t)===i);
 }
 function buildVersion(version) {
   const {text,job,facts}=version;
   const rows=text.split('\n'), result=[...rows], used=new Set(), highlights=[];
+  const notes=new Map();
   if (!text.trim()) throw Error('请填写正文。');
   for(const f of facts.filter(f=>f.enabled)){
     if (!f.text.trim()) throw Error('请填写补充经历，或取消勾选。');
     if (!f.anchor) { highlights.push(f.text.trim()); continue; }
     const i=rows.indexOf(f.anchor);
-    if(i<0 || rows.lastIndexOf(f.anchor)!==i) throw Error('被替换的原句已修改或重复，请重新选择写入位置。');
+    if(i<0 || rows.lastIndexOf(f.anchor)!==i || !projectPoint(f.anchor)) throw Error('定位的原句已修改或重复，请重新选择写入位置。');
+    if(f.after){
+      const point='• '+f.text.trim().replace(/^\s*(?:[•●▪◦◆➢]|[-*]\s)\s*/,'').replace(/\r?\n+/g,' ');
+      if(!notes.has(i))notes.set(i,new Set());
+      notes.get(i).add(point);
+      continue;
+    }
     if(used.has(i)) throw Error('两条回答不能替换同一句原文，请为它们选择不同位置。');
     used.add(i);
     result[i]='• '+f.text.trim().replace(/^\s*(?:[•●▪◦◆➢]|[-*]\s)\s*/,'').replace(/\r?\n+/g,' ');
   }
-  return {title:job.title,company:job.company,text:result.join('\n'),highlights,confirmed:version.confirmed};
+  const final=result.flatMap((line,i)=>[line,...(notes.get(i)||[])]);
+  return {title:job.title,company:job.company,text:final.join('\n'),highlights,confirmed:version.confirmed};
 }
 

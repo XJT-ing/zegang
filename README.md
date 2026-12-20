@@ -21,6 +21,14 @@
 
 **隐私与接续**　公开网页在浏览器内处理简历和问答，不提交给招聘方。主动收藏的岗位与投递进度保存在当前浏览器。换设备时可导出加密接续文件，简历与草稿需另行勾选。文件与接续码请分开保管。没有自动云同步或代投。
 
+## 查看个人能力与岗位差距
+
+从“诊断”打开个人能力画像。展开技能，可核对项目原句、提及该技能的企业数和岗位数。若要比较两种排序，带着简历进入近期岗位列表，在“排序方式”中勾选历史 S4。默认排序让具体行动优先，单列工具合计最多 2 分。干扰测试中加入同一张技能清单后，前五岗位保留比例从 75.0% 提升到 91.7%。
+
+选择一至三个岗位后，系统优先核对共同缺口。只补名称不会提升追问后的排名。每份定制稿可分别调整技能顺序、查看岗位要求中哪些已有行动依据，并把回答追加到对应项目或替换原句。修改稿件不会改变通用简历。
+
+[能力画像与排序对照](results/release/能力画像与排序实验.md) 记录了四种打分方法、移除头部企业的敏感性分析及固定岗位的回答回放。12 条虚构经历与职位标题的匹配实验中，默认方法 NDCG@5 为 0.6648，原公式为 0.5906。这里使用职位名称作为相关性的代理，仍需在真实学生独立评价中验证。
+
 ## 研究问题与边界
 
 历史招聘行为中学到的匹配规律，如何迁移到缺少真实交互标签的校园岗位？新增一条真实经历，能否让学生更清楚自己适合哪些工作？
@@ -32,7 +40,7 @@
 | 可解释推荐 | 分开处理硬约束、工作内容、加分技能和项目行动 | 对照简历原句、条件来源与同分情况 |
 | 追问实验 | 固定场景与候选池，比较团队表述、技能清单、单岗采用、双岗采用和撤回 | 比较新增证据、分数变化和名次变化，检查未选岗位分数 |
 
-[2026-12-20 冻结实验](https://xjt-ing.github.io/zegang/study.html)收录深圳 28 家单位的 413 个实习岗位，405 个核对过详情。六个虚构场景中，把一条个人行动用于两个目标岗位时，12 个目标中 10 个上升、1 个持平、1 个下降。起初有 6 个目标与其他候选同分。该实验检验证据如何进入排序，不能推断录用率或真实求职满意度。
+[2026-12-20 原公式冻结实验](https://xjt-ing.github.io/zegang/study.html)收录深圳 28 家单位的 413 个实习岗位，405 个核对过详情。六个虚构场景中，把一条个人行动用于两个目标岗位时，12 个目标中 10 个上升、1 个持平、1 个下降。起初有 6 个目标与其他候选同分。该实验检验证据如何进入排序，不能推断录用率或真实求职满意度。
 
 岗位为定期核验的样本，可能过期或撤回。实际可见数量随日期变化。缺少书面证据不能说明一个人没有相关能力。投递请以原始招聘页面为准。
 
@@ -49,15 +57,16 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```sh
 python -B -m tools.build_portable --from-page
 python -B -m unittest discover -s tests -p test_pages.py
-node --test tests/diagnosis.test.cjs tests/evidence_journey.test.cjs tests/demo_browser.test.cjs tests/resume_import.test.cjs tests/workbench_flow.test.cjs extension/tests/capture.test.cjs
+node --test tests/diagnosis.test.cjs tests/evidence_journey.test.cjs tests/demo_browser.test.cjs tests/resume_import.test.cjs tests/profile_matching.test.cjs tests/workbench_flow.test.cjs extension/tests/capture.test.cjs
 node tools/study_contributions.cjs --verify
+node tools/study_matching.cjs --verify
 ```
 
 手机导入的浏览器集成测试可单独运行。测试环境需有 `python-docx` 和 `playwright-core`，把 `ZEGANG_BROWSER` 指向已安装的 Chromium 或 Edge 可执行文件，运行 `node --test tests/resume_import.test.cjs`。测试使用临时生成的虚构简历，在断网条件下检查导入、拖放、诊断和导出回读。未设置浏览器时只运行基础测试。
 
 网页构建直接校验并内嵌已固定版本的 PDF 组件。升级组件时按 [打包脚本](tools/pack_pdfjs.py) 中的版本和命令重新打包，复核来源、授权声明和 `tools/build_demo.py` 中的摘要后重新测试。GitHub 语言统计排除构建产物和第三方依赖，保留手写界面、算法与测试代码。
 
-上面命令中的实验核验仅用于与[冻结记录](results/release/追问对照.json)同版本的快照。快照更新后可用 `node tools/study_contributions.cjs` 单独查看新结果。
+实验核验使用与[原公式记录](results/release/追问对照.json)和[排序对照](results/release/岗位匹配对照.json)同版本的快照。更新后可运行 `node tools/study_matching.cjs` 查看新结果。
 
 | 路径 | 内容 |
 | --- | --- |

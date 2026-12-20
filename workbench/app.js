@@ -251,7 +251,16 @@ function profile() {
     search({},null,true);
   });
 }
-async function searchJobs(body){return evidenceRank(await api('search',body),body);}
+async function searchJobs(body){
+  // Native market retrieval uses a TF-IDF component. Do not let a negation,
+  // wish list or team attribution leak back in through that component.
+  const market=body.preferences.source==='market'&&(!body.preferences.strategy||body.preferences.strategy==='default');
+  // On the static site the initial pass only needs the filters. Compute the
+  // evidence once for the whole batch, including any scoped follow-up facts.
+  const query=market?{...body,resume:demo?'':usableLines(body.resume).filter(actionLine).join('\n'),
+    preferences:{...body.preferences,facts:[]}}:body;
+  return evidenceRank(await api('search',query),body,catalog.market);
+}
 async function search(changes={},incoming=null,refreshPicks=false) {
   const token=++epoch;
   const p={...s.prefs,...changes};
@@ -267,6 +276,7 @@ async function search(changes={},incoming=null,refreshPicks=false) {
       s.imports=incoming.jobs; s.seq=incoming.seq;
       s.selected=s.selected.filter(j=>j.source!=='import');
     }
+    if(!refreshPicks&&'withHistory' in changes)s.selected=s.selected.map(j=>res.jobs.find(x=>x.id===j.id)||j);
     if(refreshPicks){
       const before=s.selected.length;
       s.selected=s.selected.map(j=>res.jobs.find(x=>x.id===j.id)).filter(Boolean);
@@ -347,15 +357,28 @@ function conditionBar(j){
     <span>${c.role==='待核实'?'类型待核实':esc(c.role)}</span>
     ${[...new Set(labels)].slice(0,5).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`;
 }
+function scoreDetails(j){
+  if(!j.breakdown||!s.resume.trim())return '';
+  const p=j.breakdown;
+  const parts=[['方向与条件',p.base],['个人行动',p.action],['仅提及',p.list]];
+  if(!demo)parts[0][0]='条件与文本';
+  if(s.prefs.withHistory)parts.push(['历史 S4',p.history]);
+  return `<div class="scoreExplain"><h3>本次排序依据 · ${j.score.toFixed(2)} 分</h3>
+    <p>${parts.map(([k,x])=>k+' '+x.toFixed(2)).join('　')}</p>
+    ${j.proof.map(e=>`<div><b>${esc(e.term)}</b>　${esc(e.need)} · ${esc(e.kind)} · ${e.frequency} 家企业提到</div>`).join('')}
+    <small>企业数按本批有效岗位去重。行动按岗位要求和技能在样本中的出现频率加权。只列名称合计最多 2 分，明确冲突单独排在后面。分数仅用于排序。</small></div>`;
+}
 function sourceDetails(j){
   const href=safeURL(j.url);
-  const info=j.conditions;
+  const info=j.conditions,unseen=j.unseen||j.missing;
   return `<details><summary>查看条件、简历依据和来源</summary>
     ${info?`<h3>${!j.exampleOnly&&j.source==='market'?'提取的条件 · 请以原站为准':'资格条件'}</h3>${info.items.map(t=>`<div class="requirement"><strong>${esc(t.label)} · ${esc(t.summary)}</strong> <small>${esc(t.kind)}　${esc(t.source)}</small><blockquote>${esc(t.quote)}</blockquote></div>`).join('')}
       ${info.unknown.length?`<p>尚无明确门槛　${esc(info.unknown.join('、'))}。请向招聘方核实。</p>`:''}
       ${info.role_quote?`<h3>岗位类型 · ${esc(info.role)}</h3><blockquote>${esc(info.role_quote)}</blockquote>`:''}`:''}
+    ${scoreDetails(j)}
+    ${j.declined?.length?`<p class="warn">原文有否定表述　${esc(j.declined.join('、'))}。暂不计分或追问，请核对上下文。</p>`:''}
     ${j.evidence.length?`<h3>简历中的相关原句</h3>${j.evidence.map(t=>`<blockquote>${esc(t)}</blockquote>`).join('')}`:''}
-    ${j.missing.length?`<p>${s.resume.trim()?'简历暂未提及':'岗位提到'}　${esc(j.missing.slice(0,8).join('、'))}。请结合原文区分必需项和加分项。</p>`:''}
+    ${unseen.length?`<p>${s.resume.trim()?'简历暂未提及':'岗位提到'}　${esc(unseen.slice(0,8).join('、'))}。请结合原文区分必需项和加分项。</p>`:''}
     ${j.requirements?`<h3>${j.source==='market'?'条件摘要':'任职要求'}</h3><div class="full">${esc(j.requirements)}</div>`:''}
     ${j.description?`<h3>${j.source==='market'?'来源提取的任务与技能线索':'工作职责'}</h3><div class="full">${esc(j.source==='market'&&j.detail?j.description.replace(/^列表提到/,'详情提到'):j.description)}</div>`:''}
     <p>${j.exampleOnly?'课堂自编岗位':j.source==='market'?'企业招聘'+(j.detail?'详情':'列表')+' · '+esc(j.seen)+' 核验':j.source==='campus'?'Job Radar · '+esc(j.seen)+' 观测':j.source==='demo'?'自编体验岗位 · 不可投递':'本次自行导入'}　${j.end?'截止 '+esc(j.end):'截止时间待确认'}
@@ -426,6 +449,9 @@ function results(){
     <div class="row filters"><div class="seg"><button id="smart" aria-pressed="${p.mode==='smart'}">智能推荐</button><button id="strict" aria-pressed="${p.mode==='strict'}">严格筛选</button></div>
     <select id="source" aria-label="岗位来源">${options([...(catalog.market?[['market',catalog.market.exampleOnly?'自编岗位':'近期岗位']]:[]),...(!demo||!catalog.market?[['campus',demo?'虚构样例':'研究快照']]:[]),...(s.imports.length?[['import','我的导入'],['all',demo?'全部来源':'快照与导入']]:[])],p.source)}</select></div>
     ${demo?'':experimentPanel()}
+    ${p.source==='market'&&s.resume.trim()&&catalog.market?.model?`<details class="rankOptions"><summary>排序方式 · ${p.withHistory?'岗位证据 + 历史模型':'岗位与个人行动'}</summary>
+    <label class="tick"><input id="withHistory" type="checkbox" ${p.withHistory?'checked':''}>加入历史招聘模型 S4，比较排序</label>
+    <small>默认结合岗位要求和个人实践。开启后，已找到行动依据的岗位可再获得最多 4 分，来自通用简历行动与岗位标题、摘要的历史文本贡献。补充回答只影响选定岗位的证据分。</small></details>`:''}
     <p class="caption">${p.mode==='smart'?`相近方向也保留，${s.rank.conflicts||0} 组明确冲突、${s.rank.expired||0} 组过期排在后面。`:'要求方向和城市命中，过滤明确冲突和过期项，保留条件不明的岗位。'} 共 ${total.toLocaleString()} 组${total>jobs.length?'，可浏览前 '+jobs.length+' 组':''}。${catalog.market?.exampleOnly?'课堂样例不可投递。':'请到原网页核实在招状态。'}</p>
     <div class="jobs">${jobs.slice(start,start+5).map((j,i)=>`<article class="${selected(j)?'picked':''}" data-card="${j.id}">
        <div class="row top"><div><small>${String(i+start+1).padStart(2,'0')}　${esc(j.company||'单位待确认')}　·　${esc(j.location||'地点待确认')}</small><h2>${esc(j.title)}</h2></div>
@@ -440,6 +466,7 @@ function results(){
        ${saveControl(j)}${sourceDetails(j)}</article>`).join('')||`<section><h2>当前没有合适的岗位</h2><p>${p.source==='import'&&!s.imports.length?'可先导入岗位，或将来源切回全部。':'试试智能推荐，或者放宽城市和方向。'}</p></section>`}</div>
     ${jobs.length>5?`<div class="pages"><button id="prev" ${!start?'disabled':''}>上一页</button>${s.page+1} / ${Math.ceil(jobs.length/5)}<button id="next" ${start+5>=jobs.length?'disabled':''}>下一页</button></div>`:''}
     <aside class="bar" id="basket"></aside>`;
+  act('withHistory',()=>search({withHistory:$('withHistory').checked}));
   connectRecords();act('pref',()=>goto(0));act('resultDiagnosis',diagnosis);
   act('compare',()=>search({strategy:'rule'}));
   act('leaveLab',()=>search({strategy:'default',experience_lines:null}));
@@ -470,7 +497,7 @@ function results(){
         goto(0,false);$('paste').click();$('cv').scrollIntoView({block:'center'});
         return note('已保留选择。写一段真实经历或上传简历，再查看推荐并继续。');
       }
-      if(!s.questions.length){s.questions=askForEvidence(s.selected,s.resume);s.index=0;}
+      if(!s.questions.length){s.questions=askForEvidence(s.selected,s.resume,catalog.market);s.index=0;}
       goto(2);
     });
   }
@@ -486,7 +513,7 @@ function interview(){
     ${line?`<details><summary>对照通用简历里的相关原句</summary><blockquote>${esc(line)}</blockquote></details>`:''}
     <label>我的实际贡献<textarea id="action" maxlength="580" rows="3" placeholder="在哪个项目，做了什么，用了什么方法？">${esc(saved?.action)}</textarea></label>
     <div id="follow" hidden><label><span id="followLabel"></span><textarea id="outcome" maxlength="380" rows="2" placeholder="可选。没有可靠数据时，照实描述，不必编数字。">${esc(saved?.result)}</textarea></label>
-    <div class="draft"><small>准备写入简历的原话</small><div id="fact"></div></div></div>
+    <div class="draft"><small>准备写入简历的原话</small><div id="fact"></div><small id="answerState"></small></div></div>
     ${q.scope.length>1?`<fieldset><legend>这条经历可以用在哪些岗位？</legend>${q.scope.map(j=>`<label class="tick"><input name="scope" type="checkbox" value="${j.id}" ${!saved||saved.ids.includes(j.id)?'checked':''}>${esc(j.company+' '+j.title)}</label>`).join('')}</fieldset>`:''}
     <div class="bar qnav"><button id="back">${i?'上一题':'重选岗位'}</button><button class="link" id="skip">${saved?'撤回并跳过':'跳过'}</button>
     <button id="answer" class="primary">${last?'核对简历':'确认并继续'}</button></div></section>
@@ -495,7 +522,9 @@ function interview(){
     const a=$('action').value.trim();
     $('follow').hidden=!a;
     $('answer').disabled=!a;
-    $('followLabel').textContent=ownership(a)==='分工待核实'?'请单独写出你本人做了什么。哪些是团队完成的？':followup(a);
+    const check=assessReply(a,$('outcome').value,q.term);
+    $('followLabel').textContent=check.hint;
+    $('answerState').textContent=check.enable?'确认后可用于所选岗位。':'还需要核对本人贡献。确认后保留在草稿里，默认不勾选。';
     $('fact').textContent=joinFact(a,$('outcome').value);
   }
   function retain(){
@@ -532,8 +561,8 @@ function interview(){
 function prepare(){
   s.tab=0;
   s.versions=s.selected.map(job=>{
-    const organized=prioritize(s.resume,job);
-    const facts=s.answers.map((a,i)=>a?.ids.includes(job.id)?{text:a.text,source:i,enabled:true}:null).filter(Boolean);
+    const organized=organizeDraft(s.resume,job);
+    const facts=s.answers.map((a,i)=>a?.ids.includes(job.id)?{text:a.text,source:i,enabled:assessReply(a.action,a.result,s.questions[i]?.term).enable}:null).filter(Boolean);
     return {job,organized,facts,text:organized.text,confirmed:false};
   });
 }
@@ -559,7 +588,7 @@ async function impact(){
         ${(d.beforeTies>1||d.afterTies>1)&&d.total?`<small>含本岗的同分组　${d.beforeTies} → ${d.afterTies} 岗</small>`:''}
         <small>${d.added.length?'新增'+(d.total?'行动证据':'匹配词')+'　'+esc(d.added.join('、')):'没有新增可识别证据'}</small></div>`;
     });
-    target.innerHTML=`<strong>确认回答后，推荐有何变化？</strong>${lines.join('')}<p>相同筛选范围 · ${before.jobs.length} 个候选。只用勾选的原回答试排，编辑后的文字不计分。排名也受其他岗位变化影响，排序分不代表录用概率。同分时按详情核验、发布日期和岗位编号排序。</p>`;
+    target.innerHTML=`<strong>确认回答后，推荐有何变化？</strong>${lines.join('')}<p>相同筛选范围 · ${before.jobs.length} 个候选。仅用勾选的原回答试排。近期岗位只给新增个人行动计分，编辑后的文字不计分。排名也受其他岗位变化影响，排序分不代表录用概率。同分时按详情核验、发布日期和岗位编号排序。</p>`;
   }catch(e){if(target.isConnected)target.textContent='暂时无法复算，简历仍可照常编辑。';}
 }
 function versionLabel(v){
@@ -574,14 +603,15 @@ function review(){
     ${sourceDetails(j)}
     <div class="line"></div>
     <h3>岗位相关经历</h3>
+    <div id="draftCheck" class="scoreExplain" hidden></div>
     ${j.supported?.length?`<p class="projectTip">可以优先展示这些已有行动依据的技能　${esc(j.supported.slice(0,5).join('、'))}</p>`:''}
     ${j.source==='market'?saveControl(j):''}
     ${v.facts.map((f,i)=>`<div class="fact"><label class="tick"><input type="checkbox" data-use="${i}" ${f.enabled?'checked':''}>采用第 ${f.source+1} 题的回答　${s.answers[f.source].ids.length>1?'多岗共用':'仅此岗位'}</label>
     <textarea data-fact="${i}" aria-label="补充经历 ${i+1}" maxlength="1000" rows="2" ${f.enabled?'':'disabled'}>${esc(f.text)}</textarea>
-    <div class="placement"><button class="link" data-place="${i}" ${f.enabled?'':'disabled'}>${f.anchor?'替换项目原句 · 更改':'放在简历前部 · 更改'}</button><details><summary>原回答</summary><blockquote>${esc(s.answers[f.source].text)}</blockquote></details></div>
-    ${f.enabled&&f.anchor?`<blockquote>将替换「${esc(f.anchor)}」</blockquote>`:''}</div>`).join('')||'<p>没有补充经历。可以返回问答，或直接编辑正文。</p>'}
+    <div class="placement"><button class="link" data-place="${i}" ${f.enabled?'':'disabled'}>${f.anchor?(f.after?'接在项目原句后 · 更改':'替换项目原句 · 更改'):'放在简历前部 · 更改'}</button><details><summary>原回答</summary><blockquote>${esc(s.answers[f.source].text)}</blockquote></details></div>
+    ${f.enabled&&f.anchor?`<blockquote>${f.after?'接在这句后面':'将替换'}「${esc(f.anchor)}」</blockquote>`:''}</div>`).join('')||'<p>没有补充经历。可以返回问答，或直接编辑正文。</p>'}
     <div class="row"><h3>完整正文</h3><button class="link" id="restore">还原原文</button></div>
-    ${v.organized.moved?`<p class="caption">初稿中整段前移了「${esc(clip(v.organized.moved,48))}」，请检查分段。<button id="reorder" class="link">重新应用</button></p>`:''}
+    ${v.organized.moved||v.organized.skillsFirst?`<p class="caption">初稿按本岗整理。${v.organized.moved?'优先展示项目「'+esc(clip(v.organized.moved,48))+'」。':''}${v.organized.skillsFirst?'技能栏优先展示 '+esc(v.organized.skillsFirst.join('、'))+'。':''}<button id="reorder" class="link">重新应用</button></p>`:''}
     <details><summary>对照通用版原文</summary><div class="full">${esc(s.resume)}</div></details>
     ${/^(?:求职意向|应聘岗位|意向岗位|目标岗位)\s*[：:]\s*\S/m.test(v.text)?'<p class="warn">正文里还有原求职意向。<button class="link" id="oldTarget">核对并移除原意向行</button></p>':''}
     <textarea id="finalText" rows="11" maxlength="40000" aria-label="当前岗位的简历正文" spellcheck="false">${esc(v.text)}</textarea>
@@ -611,32 +641,52 @@ function review(){
     if(tab)tab.textContent=(v.confirmed?'✓ ':'')+tab.textContent.replace(/^✓ /,'');
   }
   function preview(){
+    const check=$('draftCheck');
+    check.hidden=true;
     try{
       const output=buildVersion(v);
+      if(j.supported){
+        const r=draftCoverage(output,j);
+        check.hidden=false;
+        check.innerHTML=`<b>当前稿件 · ${r.action.length} 项技能有行动依据</b>
+          ${r.required.length?`<p>岗位要求中有 ${r.required.length} 项可核对，已写明做法 ${r.required.length-r.missing.length} 项。</p>`:''}
+          ${r.strongest?`<p>可以重点讲 ${esc(r.strongest.term)}</p><blockquote>${esc(r.strongest.line)}</blockquote>`:''}
+          ${r.missing.length?`<p>尚无行动依据　${esc(r.missing.slice(0,5).join('、'))}。只补自己做过的部分。</p>`:''}
+          ${!r.proof?'<p>试着补充如何复测，或交付了什么。不需要编造数字。</p>':''}
+          ${r.repeated?`<p class="warn">有 ${r.repeated} 行内容重复，请检查正文和补充经历。</p>`:''}
+          <small>按本稿最终文字检查。手动改稿不影响原回答的推荐对照。</small>`;
+      }
       $('combined').innerHTML=resumeLayout(output).map(row=>`<div class="doc-${row.type}">${esc(row.text)}</div>`).join('');
       return true;
     }catch(e){$('combined').textContent=e.message;return false;}
   }
   preview();
   $('preview').ontoggle=preview;
-  function dirty(){v.confirmed=false;update();if($('preview').open)preview();}
+  let previewTimer;
+  function dirty(){
+    v.confirmed=false;update();clearTimeout(previewTimer);
+    if($('preview').open)preview();
+    else previewTimer=setTimeout(()=>{if(s.versions[s.tab]===v&&$('combined'))preview();},220);
+  }
   bind('[data-place]',el=>{
     const fact=v.facts[+el.dataset.place];
     const rows=bulletLines(v.text);
     dialog('把这条回答写在哪里？',`<blockquote>${esc(fact.text)}</blockquote>
       <label class="tick"><input type="radio" name="placement" value="-1" ${!fact.anchor?'checked':''}>简历前部的「岗位相关经历」</label>
-      <h3>替换一条原有的项目要点</h3>
-      <small>${rows.length?'请选择要替换的整句。回答中要保留必要的上下文。':'没有找到独立的项目符号行，可直接编辑本岗位正文。'}</small>
+      <h3>写入对应的项目</h3>
+      <label class="tick"><input type="checkbox" id="insertAfter" ${!fact.anchor||fact.after?'checked':''}>保留原句，在后面追加一条要点</label>
+      <small>${rows.length?'选择你实际参与的项目原句。取消上方勾选会替换该句。':'没有找到能独立定位的项目要点，可直接编辑本岗位正文。'}</small>
       ${rows.map((row,i)=>`<label class="tick"><input type="radio" name="placement" value="${i}" ${row===fact.anchor?'checked':''}>${esc(row)}</label>`).join('')}
       <p class="error" id="placementError"></p><button class="primary" id="applyPlacement">确定位置</button>`);
     act('applyPlacement',()=>{
       const checked=modal.querySelector('input[name=placement]:checked');
       if(!checked){$('placementError').textContent='请重新选择写入位置。';return;}
       const anchor=rows[+checked.value]||'';
-      if(anchor&&v.facts.some(f=>f!==fact&&f.enabled&&f.anchor===anchor)){
+      const after=!!anchor&&$('insertAfter').checked;
+      if(anchor&&!after&&v.facts.some(f=>f!==fact&&f.enabled&&!f.after&&f.anchor===anchor)){
         $('placementError').textContent='这条原句已有一条回答，请选择其他位置。';return;
       }
-      fact.anchor=anchor;modal.close();v.confirmed=false;review();
+      fact.anchor=anchor;fact.after=after;modal.close();v.confirmed=false;review();
     });
   });
   function recover(text){if(v.text===text||!confirm('覆盖当前版本的正文编辑？'))return; v.text=$('finalText').value=text;dirty();}
@@ -690,6 +740,20 @@ function browseArea(area){
   search({direction:'',source:catalog.market?'market':'campus',area,mode:'smart',
           strategy:'default',experience_lines:null,city:catalog.market?'深圳':s.prefs.city||'深圳'},null,true);
 }
+function profileView(p){
+  if(!p?.jobs)return '';
+  const groups=[['能说明做法',p.action],['只列出技能',p.mention],['分工待核对',p.team]];
+  if(!groups.some(([,rows])=>rows.length))return '';
+  const row=e=>`<details class="profileSkill"><summary><b>${esc(e.term)}</b>　${e.companies} 家 · ${e.jobs} 岗</summary>
+    ${e.project?`<small>${esc(e.project)}</small>`:''}<blockquote>${esc(e.line)}</blockquote>
+    <p>${e.required} 岗在要求中提到，${e.bonus} 岗列为加分项，其余来自岗位描述。</p>
+    <small>${e.inAction?'核对技术细节与验证结果。':e.kind==='提及'?'可以补充在哪个项目里使用、自己做过哪一步。':'请说明自己的分工，团队成果不会直接计为个人行动。'}</small></details>`;
+  return `<section class="portrait"><h3>个人能力画像</h3>
+    <p class="caption">对照排除已知冲突后的 ${p.jobs} 岗、${p.companies} 家企业。按提及企业数排序，点击技能可查看自己的原句。</p>
+    ${groups.filter(([,rows])=>rows.length).map(([name,rows])=>`<h4>${name} · ${rows.length} 项</h4>${rows.slice(0,3).map(row).join('')}
+      ${rows.length>3?`<details><summary>其余 ${rows.length-3} 项</summary>${rows.slice(3).map(row).join('')}</details>`:''}`).join('')}
+    <small>仅统计简历与本批岗位能对应的技能。提及频率反映样本需求，不能衡量个人熟练程度。</small></section>`;
+}
 function diagnosis(){
   highlight('diagnose');
   if(!s.resume.trim()){
@@ -735,11 +799,12 @@ function diagnosis(){
     <div><h3>已识别的材料要素</h3><p>只检查简历中写出的信息。未识别到的内容可手动核对。</p></div></div>
     <div class="auditList">${r.checks.map(([name,ok,tip])=>`<div class="${ok?'done':'todo'}"><b>${ok?'✓':'○'} ${name}</b>${ok?'':`<small>${tip}</small>`}</div>`).join('')}</div>
     ${summary?`<div class="summaryBox"><strong>诊断小结</strong><p>${summary}</p></div>`:''}
+    ${profileView(r.profile)}
     <h3>可以优先了解的方向</h3>
     ${r.total?`<p class="caption">与 ${r.total} 个${catalog.market?.exampleOnly?'虚构':'深圳实习'}岗位比对，排除 ${r.excluded} 个已知学历、届别、出勤或时长冲突。岗位条件缺失仍需核实。</p>`:''}
     ${report||`<p>${r.total?'没有找到足够的岗位技能交集。可以补充用过的工具、项目任务或具体成果。':catalog.market?'此批岗位已超过核验期限，更新后可继续比较。':'当前是自编样例版，仅做材料和项目诊断。职业定位请使用近期岗位版。'}</p>`}
-    ${catalog.market?.exampleOnly?'<p>仅按自编岗位技能和行动证据练习，不代表真实招聘需求。</p>':r.total?`<details><summary>为什么建议这些方向？</summary><p>用既有 S4 历史模型中“经历与标题、经历与职责”两项比较岗位。求职意向不作为技能证据。每岗按技能证据 65%、经历文本相似贡献 35% 组合，再为每个方向优先选择不同企业的三个岗位。排除泛词与孤立的通用工具，综合支持类暂不作方向推断。权重是试用配置。</p>
-    <p>团队分工不清时先追问，单列技能的证据权重为实际行动的 40%。技能数字表示岗位摘要中提到该词的样本数。样本覆盖受企业、岗位和文本缺失影响，仅用于探索，不预测录用概率。${esc(r.version)}</p></details>`:''}
+    ${catalog.market?.exampleOnly?'<p>仅按自编岗位技能和行动证据练习，不代表真实招聘需求。</p>':r.total?`<details><summary>为什么建议这些方向？</summary><p>方向探索按岗位技能证据 65%、个人行动与岗位文本的历史 S4 贡献 35% 组合，再优先选择不同企业的三个岗位。求职意向与团队表述不计为个人行动。排除泛词与孤立的通用工具，综合支持类暂不作方向推断。权重是试用配置。</p>
+    <p>单列技能合计最多贡献 2 分。历史贡献只对已有行动依据的岗位生效。技能数字表示岗位摘要中提到该词的样本数。样本覆盖受企业、岗位和文本缺失影响，仅用于探索，不预测录用概率。${esc(r.version)}</p></details>`:''}
     <h3>逐项检查项目表达</h3>
     ${r.blocks.map((b,i)=>`<details class="projectCheck" ${i===0?'open':''}><summary>${esc(b.title)}</summary>
       <p>${b.action?'✓ 已写行动':'○ 核实个人分工'}　${b.result?'✓ 有结果线索':'○ 可补验证方法'}</p>

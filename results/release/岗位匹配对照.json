@@ -1,0 +1,916 @@
+{
+  "version": "76003ddc8ae5",
+  "model": "transfer-v1 · 3ada5d49eb",
+  "date": "2026-12-20",
+  "pool": 413,
+  "noise": "专业技能\nPython、Excel、C++、Linux、Git、PyTorch、SQL、PPT、数据分析、机器学习、Figma、Java",
+  "summary": {
+    "clean": {
+      "baseline": {
+        "ndcg": 0.5906,
+        "precision": 0.5667,
+        "employers": 3.5833
+      },
+      "bounded": {
+        "ndcg": 0.6243,
+        "precision": 0.6,
+        "employers": 3.75
+      },
+      "demand": {
+        "ndcg": 0.6648,
+        "precision": 0.6333,
+        "employers": 3.5
+      },
+      "fusion": {
+        "ndcg": 0.6342,
+        "precision": 0.6,
+        "employers": 3.6667
+      }
+    },
+    "noise": {
+      "baseline": {
+        "ndcg": 0.5923,
+        "precision": 0.5667,
+        "employers": 3.8333,
+        "retention": 0.75
+      },
+      "bounded": {
+        "ndcg": 0.6437,
+        "precision": 0.6333,
+        "employers": 3.3333,
+        "retention": 0.8833
+      },
+      "demand": {
+        "ndcg": 0.6897,
+        "precision": 0.6667,
+        "employers": 3.5,
+        "retention": 0.9167
+      },
+      "fusion": {
+        "ndcg": 0.6683,
+        "precision": 0.6333,
+        "employers": 3.5833,
+        "retention": 0.9
+      }
+    }
+  },
+  "rows": [
+    {
+      "name": "数据分析",
+      "pattern": "数据分析|经营分析|商业分析|数据科学",
+      "action": "我使用 SQL 和 Excel 清洗订单，搭建指标体系和数据可视化报表。",
+      "positives": 7,
+      "clean": {
+        "baseline": {
+          "ndcg": 0.6992,
+          "precision": 0.6,
+          "employers": 4
+        },
+        "bounded": {
+          "ndcg": 0.6992,
+          "precision": 0.6,
+          "employers": 4
+        },
+        "demand": {
+          "ndcg": 0.7227,
+          "precision": 0.6,
+          "employers": 4
+        },
+        "fusion": {
+          "ndcg": 0.7227,
+          "precision": 0.6,
+          "employers": 4
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 0.7227,
+          "precision": 0.6,
+          "employers": 4,
+          "retention": 1
+        },
+        "bounded": {
+          "ndcg": 0.8304,
+          "precision": 0.8,
+          "employers": 3,
+          "retention": 0.8
+        },
+        "demand": {
+          "ndcg": 0.8539,
+          "precision": 0.8,
+          "employers": 3,
+          "retention": 0.8
+        },
+        "fusion": {
+          "ndcg": 0.8539,
+          "precision": 0.8,
+          "employers": 3,
+          "retention": 0.8
+        }
+      }
+    },
+    {
+      "name": "机器人控制",
+      "pattern": "机器人|运控|运动控制|具身|机械臂",
+      "action": "我用 C++ 和 ROS 2 实现机械臂运动规划，负责手眼标定和运动控制。",
+      "positives": 35,
+      "clean": {
+        "baseline": {
+          "ndcg": 0.1696,
+          "precision": 0.2,
+          "employers": 2
+        },
+        "bounded": {
+          "ndcg": 0.214,
+          "precision": 0.2,
+          "employers": 2
+        },
+        "demand": {
+          "ndcg": 0.3008,
+          "precision": 0.4,
+          "employers": 2
+        },
+        "fusion": {
+          "ndcg": 0.3452,
+          "precision": 0.4,
+          "employers": 2
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 0.3008,
+          "precision": 0.4,
+          "employers": 4,
+          "retention": 0.4
+        },
+        "bounded": {
+          "ndcg": 0.214,
+          "precision": 0.2,
+          "employers": 2,
+          "retention": 1
+        },
+        "demand": {
+          "ndcg": 0.3836,
+          "precision": 0.4,
+          "employers": 2,
+          "retention": 1
+        },
+        "fusion": {
+          "ndcg": 0.3601,
+          "precision": 0.4,
+          "employers": 2,
+          "retention": 1
+        }
+      }
+    },
+    {
+      "name": "图像算法",
+      "pattern": "视觉|图像|图形|三维|3D|影像|多模态",
+      "action": "我使用 Python、OpenCV 和 PyTorch 训练目标检测模型，分析图像分割误差。",
+      "positives": 24,
+      "clean": {
+        "baseline": {
+          "ndcg": 0.214,
+          "precision": 0.2,
+          "employers": 3
+        },
+        "bounded": {
+          "ndcg": 0.214,
+          "precision": 0.2,
+          "employers": 3
+        },
+        "demand": {
+          "ndcg": 0.1696,
+          "precision": 0.2,
+          "employers": 4
+        },
+        "fusion": {
+          "ndcg": 0.214,
+          "precision": 0.2,
+          "employers": 4
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 0.1461,
+          "precision": 0.2,
+          "employers": 3,
+          "retention": 0.6
+        },
+        "bounded": {
+          "ndcg": 0.214,
+          "precision": 0.2,
+          "employers": 3,
+          "retention": 1
+        },
+        "demand": {
+          "ndcg": 0.1696,
+          "precision": 0.2,
+          "employers": 4,
+          "retention": 1
+        },
+        "fusion": {
+          "ndcg": 0.214,
+          "precision": 0.2,
+          "employers": 4,
+          "retention": 1
+        }
+      }
+    },
+    {
+      "name": "硬件实验",
+      "pattern": "硬件|芯片|电子工程|电路|嵌入式",
+      "action": "我独立完成 PCB 和原理图设计，使用示波器测量电源纹波，负责电路调试。",
+      "positives": 15,
+      "clean": {
+        "baseline": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4
+        },
+        "bounded": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4
+        },
+        "demand": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4
+        },
+        "fusion": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4,
+          "retention": 1
+        },
+        "bounded": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4,
+          "retention": 1
+        },
+        "demand": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4,
+          "retention": 1
+        },
+        "fusion": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4,
+          "retention": 0.8
+        }
+      }
+    },
+    {
+      "name": "软件测试",
+      "pattern": "测试|质量保障|测开",
+      "action": "我用 Python 编写自动化测试脚本，设计测试用例，撰写测试报告。",
+      "positives": 18,
+      "clean": {
+        "baseline": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4
+        },
+        "bounded": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4
+        },
+        "demand": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 3
+        },
+        "fusion": {
+          "ndcg": 0.8688,
+          "precision": 0.8,
+          "employers": 4
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 0.3156,
+          "precision": 0.4,
+          "employers": 4,
+          "retention": 0.4
+        },
+        "bounded": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 3,
+          "retention": 0.8
+        },
+        "demand": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 3,
+          "retention": 1
+        },
+        "fusion": {
+          "ndcg": 0.8688,
+          "precision": 0.8,
+          "employers": 4,
+          "retention": 1
+        }
+      }
+    },
+    {
+      "name": "产品设计",
+      "pattern": "产品|用户研究|交互设计|体验设计",
+      "action": "我负责用户访谈和竞品分析，使用 Figma 完成原型设计，撰写需求文档。",
+      "positives": 45,
+      "clean": {
+        "baseline": {
+          "ndcg": 0.6844,
+          "precision": 0.6,
+          "employers": 3
+        },
+        "bounded": {
+          "ndcg": 0.8688,
+          "precision": 0.8,
+          "employers": 3
+        },
+        "demand": {
+          "ndcg": 0.8688,
+          "precision": 0.8,
+          "employers": 3
+        },
+        "fusion": {
+          "ndcg": 0.8688,
+          "precision": 0.8,
+          "employers": 3
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 0.7227,
+          "precision": 0.6,
+          "employers": 4,
+          "retention": 0.6
+        },
+        "bounded": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 3,
+          "retention": 0.8
+        },
+        "demand": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 3,
+          "retention": 0.8
+        },
+        "fusion": {
+          "ndcg": 0.8688,
+          "precision": 0.8,
+          "employers": 3,
+          "retention": 1
+        }
+      }
+    },
+    {
+      "name": "机械结构",
+      "pattern": "机械|结构|模组|传动",
+      "action": "我用 SolidWorks 完成机械设计和结构设计，使用 3D打印 加工样件并复测。",
+      "positives": 8,
+      "clean": {
+        "baseline": {
+          "ndcg": 0.6608,
+          "precision": 0.8,
+          "employers": 3
+        },
+        "bounded": {
+          "ndcg": 0.6608,
+          "precision": 0.8,
+          "employers": 3
+        },
+        "demand": {
+          "ndcg": 0.6608,
+          "precision": 0.8,
+          "employers": 3
+        },
+        "fusion": {
+          "ndcg": 0.6608,
+          "precision": 0.8,
+          "employers": 3
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 0.6608,
+          "precision": 0.8,
+          "employers": 3,
+          "retention": 1
+        },
+        "bounded": {
+          "ndcg": 0.6608,
+          "precision": 0.8,
+          "employers": 3,
+          "retention": 1
+        },
+        "demand": {
+          "ndcg": 0.6608,
+          "precision": 0.8,
+          "employers": 3,
+          "retention": 1
+        },
+        "fusion": {
+          "ndcg": 0.6608,
+          "precision": 0.8,
+          "employers": 3,
+          "retention": 1
+        }
+      }
+    },
+    {
+      "name": "人力资源",
+      "pattern": "人力资源|招聘|HR|人才寻访",
+      "action": "我负责简历筛选和人才寻访，整理候选人信息并优化招聘流程。",
+      "positives": 14,
+      "clean": {
+        "baseline": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 5
+        },
+        "bounded": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4
+        },
+        "demand": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4
+        },
+        "fusion": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 5,
+          "retention": 1
+        },
+        "bounded": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4,
+          "retention": 1
+        },
+        "demand": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4,
+          "retention": 1
+        },
+        "fusion": {
+          "ndcg": 1,
+          "precision": 1,
+          "employers": 4,
+          "retention": 1
+        }
+      }
+    },
+    {
+      "name": "财务",
+      "pattern": "财务|会计|税务|应收|审计",
+      "action": "我使用 Excel 完成财务核算和费用结算，核对账务并撰写财务分析报告。",
+      "positives": 6,
+      "clean": {
+        "baseline": {
+          "ndcg": 0.5531,
+          "precision": 0.4,
+          "employers": 4
+        },
+        "bounded": {
+          "ndcg": 0.5531,
+          "precision": 0.4,
+          "employers": 5
+        },
+        "demand": {
+          "ndcg": 0.5531,
+          "precision": 0.4,
+          "employers": 5
+        },
+        "fusion": {
+          "ndcg": 0.5531,
+          "precision": 0.4,
+          "employers": 5
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 0.5531,
+          "precision": 0.4,
+          "employers": 3,
+          "retention": 0.6
+        },
+        "bounded": {
+          "ndcg": 0.5531,
+          "precision": 0.4,
+          "employers": 3,
+          "retention": 0.6
+        },
+        "demand": {
+          "ndcg": 0.5531,
+          "precision": 0.4,
+          "employers": 5,
+          "retention": 1
+        },
+        "fusion": {
+          "ndcg": 0.5531,
+          "precision": 0.4,
+          "employers": 4,
+          "retention": 0.8
+        }
+      }
+    },
+    {
+      "name": "大模型应用",
+      "pattern": "Agent|智能体|大模型|LLM|AI应用",
+      "action": "我用 Python 搭建 RAG 问答系统，接入大模型并实现 Agent 工具调用。",
+      "positives": 24,
+      "clean": {
+        "baseline": {
+          "ndcg": 0.7227,
+          "precision": 0.6,
+          "employers": 4
+        },
+        "bounded": {
+          "ndcg": 0.7227,
+          "precision": 0.6,
+          "employers": 4
+        },
+        "demand": {
+          "ndcg": 0.8539,
+          "precision": 0.8,
+          "employers": 2
+        },
+        "fusion": {
+          "ndcg": 0.7227,
+          "precision": 0.6,
+          "employers": 3
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 0.8614,
+          "precision": 0.8,
+          "employers": 3,
+          "retention": 0.8
+        },
+        "bounded": {
+          "ndcg": 0.7227,
+          "precision": 0.6,
+          "employers": 3,
+          "retention": 0.6
+        },
+        "demand": {
+          "ndcg": 0.8304,
+          "precision": 0.8,
+          "employers": 2,
+          "retention": 0.8
+        },
+        "fusion": {
+          "ndcg": 0.8304,
+          "precision": 0.8,
+          "employers": 3,
+          "retention": 0.6
+        }
+      }
+    },
+    {
+      "name": "内容传播",
+      "pattern": "营销|市场|社媒|内容|新媒体|视频|广告|Marketing",
+      "action": "我负责社交媒体的内容运营和视频制作，策划广告投放，跟踪转化率。",
+      "positives": 53,
+      "clean": {
+        "baseline": {
+          "ndcg": 0.1696,
+          "precision": 0.2,
+          "employers": 4
+        },
+        "bounded": {
+          "ndcg": 0.3452,
+          "precision": 0.4,
+          "employers": 5
+        },
+        "demand": {
+          "ndcg": 0.5087,
+          "precision": 0.4,
+          "employers": 4
+        },
+        "fusion": {
+          "ndcg": 0.3156,
+          "precision": 0.4,
+          "employers": 4
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 0.4852,
+          "precision": 0.4,
+          "employers": 5,
+          "retention": 0.8
+        },
+        "bounded": {
+          "ndcg": 0.3156,
+          "precision": 0.4,
+          "employers": 5,
+          "retention": 1
+        },
+        "demand": {
+          "ndcg": 0.4852,
+          "precision": 0.4,
+          "employers": 5,
+          "retention": 0.8
+        },
+        "fusion": {
+          "ndcg": 0.4704,
+          "precision": 0.4,
+          "employers": 5,
+          "retention": 0.8
+        }
+      }
+    },
+    {
+      "name": "后端开发",
+      "pattern": "后端|服务端|软件开发|全栈|后台",
+      "action": "我用 Java 和 MySQL 开发订单接口，在 Linux 下用 Docker 部署服务。",
+      "positives": 9,
+      "clean": {
+        "baseline": {
+          "ndcg": 0.214,
+          "precision": 0.2,
+          "employers": 3
+        },
+        "bounded": {
+          "ndcg": 0.214,
+          "precision": 0.2,
+          "employers": 4
+        },
+        "demand": {
+          "ndcg": 0.3392,
+          "precision": 0.2,
+          "employers": 4
+        },
+        "fusion": {
+          "ndcg": 0.3392,
+          "precision": 0.2,
+          "employers": 4
+        }
+      },
+      "noise": {
+        "baseline": {
+          "ndcg": 0.3392,
+          "precision": 0.2,
+          "employers": 4,
+          "retention": 0.8
+        },
+        "bounded": {
+          "ndcg": 0.214,
+          "precision": 0.2,
+          "employers": 4,
+          "retention": 1
+        },
+        "demand": {
+          "ndcg": 0.3392,
+          "precision": 0.2,
+          "employers": 4,
+          "retention": 0.8
+        },
+        "fusion": {
+          "ndcg": 0.3392,
+          "precision": 0.2,
+          "employers": 4,
+          "retention": 1
+        }
+      }
+    }
+  ],
+  "followUp": {
+    "ids": [
+      [
+        "m7684210352603580723",
+        "m7700899204293871891"
+      ],
+      [
+        "m9102444216115832322119",
+        "m7611432477484566825"
+      ],
+      [
+        "m7667840662763456819",
+        "m7706747459708864818"
+      ],
+      [
+        "m7680510102269724938",
+        "m7717679101377857845"
+      ],
+      [
+        "m6898224050360912135",
+        "m7665265896428865798"
+      ],
+      [
+        "m9110156363718784762375",
+        "m7599969195775232282"
+      ]
+    ],
+    "baseline": {
+      "team": {
+        "pairs": 12,
+        "up": 0,
+        "unchanged": 12,
+        "down": 0,
+        "deltaEvidence": 0,
+        "meanDeltaScore": 0
+      },
+      "mention": {
+        "pairs": 12,
+        "up": 9,
+        "unchanged": 3,
+        "down": 0,
+        "deltaEvidence": 0,
+        "meanDeltaScore": 2.511
+      },
+      "single": {
+        "pairs": 12,
+        "up": 4,
+        "unchanged": 8,
+        "down": 0,
+        "deltaEvidence": 6,
+        "meanDeltaScore": 3.032
+      },
+      "both": {
+        "pairs": 12,
+        "up": 10,
+        "unchanged": 1,
+        "down": 1,
+        "deltaEvidence": 12,
+        "meanDeltaScore": 6.212
+      },
+      "withdraw": {
+        "pairs": 12,
+        "up": 0,
+        "unchanged": 12,
+        "down": 0,
+        "deltaEvidence": 0,
+        "meanDeltaScore": 0
+      }
+    },
+    "current": {
+      "team": {
+        "pairs": 12,
+        "up": 0,
+        "unchanged": 12,
+        "down": 0,
+        "deltaEvidence": 0,
+        "meanDeltaScore": 0
+      },
+      "mention": {
+        "pairs": 12,
+        "up": 0,
+        "unchanged": 12,
+        "down": 0,
+        "deltaEvidence": 0,
+        "meanDeltaScore": 0
+      },
+      "single": {
+        "pairs": 12,
+        "up": 5,
+        "unchanged": 7,
+        "down": 0,
+        "deltaEvidence": 6,
+        "meanDeltaScore": 2.982
+      },
+      "both": {
+        "pairs": 12,
+        "up": 10,
+        "unchanged": 2,
+        "down": 0,
+        "deltaEvidence": 12,
+        "meanDeltaScore": 6.278
+      },
+      "withdraw": {
+        "pairs": 12,
+        "up": 0,
+        "unchanged": 12,
+        "down": 0,
+        "deltaEvidence": 0,
+        "meanDeltaScore": 0
+      }
+    }
+  },
+  "largest": [
+    [
+      "影石创新",
+      108
+    ],
+    [
+      "字节跳动",
+      54
+    ],
+    [
+      "自变量机器人",
+      49
+    ]
+  ],
+  "withoutLargest": [
+    {
+      "name": "影石创新",
+      "candidates": 305,
+      "available": 12,
+      "summary": {
+        "baseline": {
+          "ndcg": 0.6101,
+          "precision": 0.6167,
+          "employers": 3.6667
+        },
+        "bounded": {
+          "ndcg": 0.6317,
+          "precision": 0.6333,
+          "employers": 3.5833
+        },
+        "demand": {
+          "ndcg": 0.6346,
+          "precision": 0.6167,
+          "employers": 3.6667
+        },
+        "fusion": {
+          "ndcg": 0.62,
+          "precision": 0.6167,
+          "employers": 3.75
+        }
+      }
+    },
+    {
+      "name": "字节跳动",
+      "candidates": 359,
+      "available": 12,
+      "summary": {
+        "baseline": {
+          "ndcg": 0.5597,
+          "precision": 0.5333,
+          "employers": 3.5
+        },
+        "bounded": {
+          "ndcg": 0.5905,
+          "precision": 0.55,
+          "employers": 3.5833
+        },
+        "demand": {
+          "ndcg": 0.6082,
+          "precision": 0.5667,
+          "employers": 3.5833
+        },
+        "fusion": {
+          "ndcg": 0.6053,
+          "precision": 0.5667,
+          "employers": 3.75
+        }
+      }
+    },
+    {
+      "name": "自变量机器人",
+      "candidates": 364,
+      "available": 12,
+      "summary": {
+        "baseline": {
+          "ndcg": 0.5668,
+          "precision": 0.5333,
+          "employers": 3.3333
+        },
+        "bounded": {
+          "ndcg": 0.6045,
+          "precision": 0.5833,
+          "employers": 3.6667
+        },
+        "demand": {
+          "ndcg": 0.6378,
+          "precision": 0.6,
+          "employers": 3.5833
+        },
+        "fusion": {
+          "ndcg": 0.5894,
+          "precision": 0.55,
+          "employers": 3.5833
+        }
+      }
+    }
+  ]
+}

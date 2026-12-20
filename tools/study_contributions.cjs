@@ -18,18 +18,26 @@ function runtime(file){
  vm.runInContext('aliases=DEMO_FEED.dictionary;Date.now=()=>Date.parse(DEMO_FEED.as_of+"T04:00:00Z")',ctx);
  return ctx;
 }
-async function study(file){
+async function study(file,method='demand',fixedPairs=null){
  const ctx=runtime(file),rows=[],feed=ctx.DEMO_FEED;
  for(const [area,skill,resume,reply] of cases){
   async function run(facts=[]){
    const body={resume,preferences:{direction:'',city:'深圳',source:'market',mode:'smart',facts},imported:[]};
-   return ctx.evidenceRank(await ctx.ZeGangDemo('search',body),body).jobs;
+   return ctx.evidenceRank(await ctx.ZeGangDemo('search',body),body,feed,method).jobs;
   }
   const before=await run();
   // Target identity is fixed BEFORE looking at the treatment. Prefer two employers.
   const eligible=before.filter(j=>j.category===area&&j.missing.includes(skill));
   const first=eligible[0], pair=[first,eligible.find(j=>j.company!==first?.company)||eligible[1]];
   if(pair.some(j=>!j)){rows.push({area,skill,skipped:'不足两个可比较岗位'});continue;}
+  if(fixedPairs){
+   const frozen=fixedPairs.find(row=>row.area===area&&row.skill===skill);
+   assert.equal(frozen.ids.length,2);
+   for(const [idx,id] of frozen.ids.entries()){
+    pair[idx]=eligible.find(j=>j.id===id);
+    assert(pair[idx],'Frozen job does not meet the same inclusion criteria');
+   }
+  }
   const ids=pair.map(j=>j.id);
   const item={area,skill,resume,reply,eligible:eligible.length,ids,jobs:pair.map(j=>j.company+' · '+j.title)};
   for(const [experiment,text,count] of [['team','团队完成了 '+skill+' 相关工作。',2],['mention','技能清单 '+skill,2],['single',reply,1],['both',reply,2],['withdraw','',0]]){
@@ -38,7 +46,7 @@ async function study(file){
    assert.equal(map.size,before.length);
    for(const job of before)if(!ids.slice(0,count).includes(job.id))assert.equal(map.get(job.id).score,job.score);
    item[experiment]=ctx.measureImpact(before,result,ids);
-   if(experiment==='withdraw'||experiment==='team')assert(item[experiment].every(x=>x.move===0&&x.score===0));
+   if(experiment==='withdraw'||experiment==='team'||(method!=='baseline'&&experiment==='mention'))assert(item[experiment].every(x=>x.move===0&&x.score===0));
    if(experiment==='both')assert(item.both.every(x=>x.added.includes(skill)));
    if(experiment==='single')assert.equal(item.single[1].score,0);
   }
@@ -55,7 +63,7 @@ async function study(file){
   scope:'六个虚构场景，按预设缺口选岗。测试证据传导与撤回，不测录用率或推荐准确率。',summary,rows}));
 }
 module.exports={study,runtime};
-if(require.main===module)study(path.join(root,'择岗.html')).then(result=>{
+if(require.main===module)study(path.join(root,'择岗.html'),process.argv.includes('--verify')||process.argv.includes('--write')?'baseline':'demand').then(result=>{
  const output=path.join(root,'results/release/追问对照.json');
  if(process.argv.includes('--write'))fs.writeFileSync(output,JSON.stringify(result,null,2)+'\n');
  if(process.argv.includes('--verify'))assert.deepEqual(result,JSON.parse(fs.readFileSync(output,'utf8')));

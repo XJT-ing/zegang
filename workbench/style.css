@@ -41,6 +41,14 @@ section,article,aside,dialog{background:white;border-radius:20px;border:1px soli
 #browse{border:none;padding:1px;width:100%;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px}
 #browse small{font-weight:400}
 .fileLimit{white-space:nowrap}
+.rankOptions{margin:10px 0;padding:8px 12px;border-left:3px solid #91bbab;background:#f1f7f3;font-size:14px}
+.scoreExplain{padding:12px 14px;background:#f1f7f3;border-radius:12px;overflow-wrap:anywhere;font-size:14px}
+.scoreExplain p{margin:4px 0}
+.portrait{border:1px solid #cddfd6;padding:14px 16px;margin:18px 0;background:#f9fcf9;border-radius:15px}
+.portrait h4{font-size:14px;margin:14px 0 3px;color:#256451}
+.portrait .profileSkill{font-size:14px;margin:0;padding:7px 0;border-bottom:1px solid #dee9e2}
+.portrait .profileSkill summary{font-weight:400}
+.portrait .profileSkill b{color:#143f39}
 #editor{margin-top:8px}
 .fileStatus{margin:9px 0;padding:9px 12px;border-radius:9px;background:#edf7ef;font-size:14px;line-height:1.55}
 .fileStatus.warn{background:#fff5e6}
