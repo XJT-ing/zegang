@@ -13,6 +13,10 @@
 !/docs/sw.js
 !/docs/study.html
 !/docs/qr.png
+!/vendor/
+!/vendor/pdfjs/
+!/vendor/pdfjs/reader.js.gz
+!/vendor/pdfjs/NOTICE.txt
 !/workbench/
 !/workbench/*.py
 !/workbench/*.js

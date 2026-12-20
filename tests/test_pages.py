@@ -24,6 +24,20 @@ class PagesTest(unittest.TestCase):
         for s in ("file://","/api/","http://127.0.0.1","<script src="):
             self.assertNotIn(s,text)
 
+    def test_offline_reader_is_pinned_and_self_contained(self):
+        from base64 import b64encode
+        from gzip import decompress
+        reader = (PAGES.parent / "vendor" / "pdfjs" / "reader.js.gz").read_bytes()
+        page = checked_html()
+        self.assertEqual(page.count(b64encode(reader)), 1)
+        self.assertNotIn(b"__ZEGANG_PDFJS_GZIP__", page)
+        self.assertIn(b"worker-src 'self' blob:", page)
+        self.assertNotIn(b"'unsafe-eval'", page)
+        self.assertNotIn(b"'unsafe-inline'", page)
+        self.assertIn(b"Adobe-GB1-UCS2.bcmap", decompress(reader))
+        for mime in (b"application/pdf", b"application/vnd.openxmlformats-officedocument.wordprocessingml.document", b"text/plain"):
+            self.assertIn(mime, page)
+
     def test_pages_matching_worker_and_html(self):
         server={SITE:checked_html(),SITE+"sw.js":(PAGES/"sw.js").read_bytes()}
         def fetch(url,limit):

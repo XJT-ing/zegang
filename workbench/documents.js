@@ -1,4 +1,12 @@
 'use strict';
+function wordCrc32(bytes){
+  let crc=-1;
+  for(const b of bytes){
+    crc^=b;
+    for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+  }
+  return (~crc)>>>0;
+}
 function resumeLayout(v){
   const lines=v.text.split(/\r?\n/).map(t=>t.trim()).filter(Boolean);
   const heading=t=>/^(?:基本信息|个人(?:简介|信息|总结|评价|优势)|自我评价|教育(?:背景|经历)|(?:工作|实习|实践|科研|项目|校园|竞赛|志愿|社团|科研与项目|实习与项目)(?:经历|经验|成果|实践)|(?:专业|技术|个人)?技能(?:特长|清单)?|奖励|荣誉奖项|证书|获奖情况|竞赛获奖|论文成果|education|work experience|projects|skills|awards)[：:]?$/i.test(t);
@@ -34,15 +42,11 @@ function exportDocuments(variants) {
     for(const [name,content] of files){
       const filename=encode(name);
       const data=typeof content==='string'?encode(content):content;
-      let crc=-1;
-      for(const b of data){
-        crc^=b;
-        for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
-      }
+      const crc=wordCrc32(data);
       const header=new DataView(new ArrayBuffer(30)),index=new DataView(new ArrayBuffer(46));
       header.setUint32(0,0x04034b50,true);
       header.setUint16(4,20,true);header.setUint16(6,0x800,true);
-      header.setUint16(12,33,true);header.setUint32(14,~crc,true);
+      header.setUint16(12,33,true);header.setUint32(14,crc,true);
       header.setUint32(18,data.length,true);header.setUint32(22,data.length,true);
       header.setUint16(26,filename.length,true);
       index.setUint32(0,0x02014b50,true); index.setUint16(4,20,true);

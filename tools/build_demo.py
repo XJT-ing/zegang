@@ -1,4 +1,6 @@
 """Produce an isolated static site from an explicit allow-list. No snapshots or personal inputs."""
+from base64 import b64encode
+from hashlib import sha256
 import json
 from pathlib import Path
 
@@ -9,7 +11,18 @@ SOURCE = ROOT / "workbench"
 SITE = ROOT / "results" / "classroom"
 FILES = {"style.css", "bay.svg", "flow.js", "diagnosis.js", "evidence.js", "journey.js", "browser.js", "documents.js", "app.js", "index.html"}
 POLICY = ("default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self'; "
-          "script-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'")
+          "script-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'self' blob:")
+
+
+def local_reader():
+    # No third-party CDN or runtime dependency, including under file URLs.
+    data = (ROOT / "vendor" / "pdfjs" / "reader.js.gz").read_bytes()
+    if sha256(data).hexdigest() != "2c477819310dfa740ec5b82e890409eba56afd5d3e270c18f9a36e97cf88809f":
+        raise ValueError("离线 PDF 组件与核验版本不符")
+    source = (SOURCE / "resume_import.js").read_text("utf-8")
+    if source.count("__ZEGANG_PDFJS_GZIP__") != 1:
+        raise ValueError("缺少唯一的 PDF 组件插入位置")
+    return source.replace("__ZEGANG_PDFJS_GZIP__", b64encode(data).decode("ascii"))
 
 
 def bundle(market=None):
@@ -23,6 +36,7 @@ def bundle(market=None):
         feed, stats = market, {"count":len(market["jobs"])}
     output = {name: (SOURCE / name).read_text("utf-8") for name in FILES}
     output["catalog.js"] = "globalThis.DEMO_FEED=" + json.dumps(feed, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    output["browser.js"] = local_reader() + "\n" + output["browser.js"]
     app = output["app.js"]
     output["app.js"] = app[:app.index("async function api(")] + "const api=window.ZeGangDemo;\n" + app[app.index("function act("):]
     if any(x in "".join(output.values()) for x in ("/api/", "fetch(", "XMLHttpRequest", "sendBeacon", "indexedDB", "127.0.0.1")):

@@ -41,7 +41,7 @@ def single(files):
     # /bay.svg also occurs inside app.js templates, so hash the final, inline script bytes.
     hashes = [sha(t) for t in re.findall(r"<script>(.*?)</script>", page, re.S)]
     policy = POLICY.replace("script-src 'self'", "script-src "+" ".join(hashes)).replace("style-src 'self'", "style-src "+sha(css))
-    return page.replace(POLICY,policy+"; worker-src 'self'")
+    return page.replace(POLICY,policy)
 
 
 def classroom():

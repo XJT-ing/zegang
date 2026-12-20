@@ -110,12 +110,7 @@
       example:'示例同学  ·  2027 届本科\n项目经历\n智能小车\n- 用 Python 记录传感器数据，复现设备异常。\n图像处理课程设计\n- 用 OpenCV 处理图像，整理误检样本。',model_message:'本页按方向、城市、已知门槛和技能词排序。缺失条件需向招聘方确认。'};
     if(path==='intent')return intent(body.text);
     if(path==='search')return rank(body);
-    if(path==='resume'){
-      if(ext!=='txt'||body.size>8388608)throw Error('体验版支持 8 MB 内的 TXT，其他格式请粘贴文字。');
-      const text=(await body.text()).trim();
-      if(!text||text.length>40000||/[\x00�]/.test(text))throw Error('请上传 UTF-8 纯文本，或直接粘贴 1 至 40000 字。');
-      return {text};
-    }
+    if(path==='resume')return window.readLocalResume(body,ext);
     if(path==='export')return exportDocuments(body.variants);
     throw Error('该功能仅限本机版。');
   };

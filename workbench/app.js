@@ -79,7 +79,7 @@ function files(){
   highlight('files');
   const versions=s.versions.map((v,i)=>`<button class="slot" data-file="${i}"><b>${esc(v.job.title)}</b><small>${esc(v.job.company)} · ${v.confirmed?'已核对':'待核对'} · ${v.facts.filter(f=>f.enabled).length} 条补充</small></button>`);
   dialog('我的简历',`<p>通用简历和每个岗位的版本分别编辑。刷新前请下载需要保留的版本。</p>
-    <h3>通用简历</h3><button class="slot" id="openOrigin"><b>${s.resume?'查看或修改原文':'＋ 粘贴经历或选择文件'}</b><small>${s.resume?esc(clip(s.resume.trim().replace(/\s+/g,' '),50)):'没有完整简历，也可以从一段项目经历开始。'}</small></button>
+    <h3>通用简历</h3><button class="slot" id="openOrigin"><b>${s.resume?'查看或修改原文':'＋ 粘贴经历或选择文件'}</b><small>${s.resume?esc(clip(s.resume.trim().replace(/\s+/g,' '),50)):'可导入文字版 PDF、Word（.docx）或 TXT，也可以直接写一段项目经历。'}</small></button>
     <button id="fileDiagnosis" class="link">查看简历诊断与求职方向</button><h3>岗位定制稿 · ${versions.length}</h3>${versions.join('')||'<p>选好岗位后，补充一次经历，逐份确认。</p><button class="primary" id="startVersion">去挑选岗位</button>'}
     ${s.selected.length?`<h3>对照岗位要求</h3>${s.selected.map(j=>`<details><summary>${esc(j.title)}</summary><p>经历提到　${esc(j.matched.join('、')||'暂未找到')}</p><p>需本人核实　${esc(j.missing.slice(0,5).join('、')||'暂无')}</p><small>按上次检索的通用简历比对。没有提及不代表不会。</small></details>`).join('')}`:''}`);
   act('fileDiagnosis',diagnosis);act('openOrigin',original);act('startVersion',pickJobs);
@@ -101,6 +101,46 @@ act('jobsHome',()=>{if(catalog)goto(0);});
 act('filesHome',()=>{if(catalog)files();});
 act('diagnoseHome',()=>{if(catalog)diagnosis();});
 act('mineHome',()=>{if(catalog)mine();});
+const resumeMimes={pdf:'application/pdf',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',txt:'text/plain'};
+const resumeTypes=Object.entries(resumeMimes).map(([ext,type])=>'.'+ext+','+type).join(',');
+const resumeFormats='文字版 PDF、Word（.docx）、TXT';
+function resumeInput(id){
+  return `<input type="file" id="${id}" accept="${resumeTypes}" hidden>
+    <div id="${id}Status" class="fileStatus" role="status" aria-live="polite" hidden></div>`;
+}
+function bindResumeInput(id,buttons,apply){
+  const input=$(id),status=$(id+'Status');
+  let seq=0;
+  function report(message,error=false){
+    status.textContent=message;
+    status.hidden=!message;
+    status.classList.toggle('warn',error);
+  }
+  async function load(file){
+    if(!file)return;
+    input.value='';
+    // Some mobile document providers expose a MIME type without a suffix.
+    const ext=file.name.includes('.')?file.name.split('.').pop().toLowerCase():
+      Object.keys(resumeMimes).find(key=>resumeMimes[key]===file.type);
+    const request=++seq;
+    const active=()=>input.isConnected&&request===seq;
+    for(const button of buttons)button.disabled=true;
+    try{
+      if(ext==='doc')return report('旧版 .doc 请用 Word 或 WPS 另存为 .docx 或文字版 PDF。',true);
+      if(!['txt','docx','pdf'].includes(ext)||!file.size||file.size>8388608)
+        return report('请选择非空的'+resumeFormats+' 文件，大小不超过 8 MB。',true);
+      report('正在本地读取 '+ext.toUpperCase()+'…');
+      const {text,pages,warning}=await api('resume',file,ext);
+      if(!active())return;
+      const label=[ext.toUpperCase(),pages&&pages+' 页',text.length+' 字'].filter(Boolean).join(' · ');
+      if(!apply(text,label))return report('');
+      report(warning||'',!!warning);
+    }catch(e){if(active())report(e.message,true);}
+    finally{if(active())for(const button of buttons)button.disabled=false;}
+  }
+  input.onchange=()=>load(input.files[0]);
+  return load;
+}
 function profile() {
   const p=s.prefs,market=catalog.market,available=datedPool(market);
   const count=available.length,companies=new Set(available.map(x=>x.job.company)).size;
@@ -127,9 +167,9 @@ function profile() {
     <div class="switches"><button id="resumeToggle" aria-expanded="${!!s.resume}"><b>＋</b> ${s.resume?'查看已添加的经历':'添加简历或项目经历'}</button>
     <button id="example" class="link">试用虚构简历</button></div>
     <div id="cvPart" ${s.resume?'':'hidden'}>
-    <input type="file" id="cvfile" accept="${demo?'.txt':'.pdf,.docx,.txt'}" hidden>
+    ${resumeInput('cvfile')}
     <div id="drop" class="drop" ${s.resume?'hidden':''}>
-    <button id="browse">${icon}<strong>选择简历文件，或拖到这里</strong><small>${demo?'支持 TXT，也可以粘贴简历文字':'文字版 PDF、DOCX、TXT　·　最多 8 MB'}</small></button>
+    <button id="browse">${icon}<strong>选择简历文件<span class="dragHint">，或拖到这里</span></strong><small>${resumeFormats} <span class="fileLimit">· 最大 8 MB</span></small></button>
     <button id="paste" class="link">直接粘贴文字</button></div>
     <div id="editor" ${s.resume?'':'hidden'}><div class="row"><small id="filename">${esc(s.label||'直接编辑')}</small><button class="link" id="replace">更换文件</button></div>
     <textarea id="cv" aria-label="简历正文" rows="6" maxlength="40000" spellcheck="false" placeholder="粘贴教育、项目、个人分工、技能等，不必填写联系方式。">${esc(s.resume)}</textarea>
@@ -147,15 +187,16 @@ function profile() {
 
   function cvOpen(open){$('cvPart').hidden=!open;$('resumeToggle').setAttribute('aria-expanded',String(open));if(open)$('applyPrefs').hidden=false;}
   $('fine').ontoggle=()=>{$('applyPrefs').hidden=!$('fine').open&&$('cvPart').hidden;};
-  function show(){
-    cvOpen(true);$('inlineDiag').hidden=false;$('drop').hidden=true; $('editor').hidden=false; $('cv').focus();
+  function show(focus=true){
+    cvOpen(true);$('inlineDiag').hidden=false;$('drop').hidden=true; $('editor').hidden=false;
+    if(focus)$('cv').focus();
   }
   function fill(txt,label){
     if(s.resume.trim() && !confirm('用新内容替换当前简历？'))return false;
     $('cv').value=s.resume=txt;
     delete p.experience_lines;
     $('filename').textContent=s.label=label;
-    show(); return true;
+    show(false); return true;
   }
   act('browse',()=>$('cvfile').click());act('replace',()=>$('cvfile').click());act('paste',show);
   act('example',()=>{if(fill(catalog.example,'虚构样例 · 可自由编辑')){
@@ -193,18 +234,7 @@ function profile() {
   $('intent').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();$('find').click();}};
   $('cv').oninput=e=>{s.resume=e.target.value;$('inlineDiag').hidden=!s.resume.trim();delete p.experience_lines;};
   for(const k of ['city','direction','degree','months','days','year']) $(k).oninput=e=>p[k]=['year','days','months'].includes(k)?+e.target.value:e.target.value;
-  async function load(file){
-    if(!file)return;
-    const ext=file.name.split('.').pop().toLowerCase();
-    if(!['txt','docx','pdf'].includes(ext)||file.size>8388608)return note('请选择不超过 8 MB 的文字版 PDF、DOCX 或 TXT。');
-    const token=++epoch;
-    $('steps').inert=main.inert=true;
-    try{
-      const {text}=await api('resume',file,ext);
-      if(token===epoch){fill(text,`${ext.toUpperCase()} · 提取 ${text.length} 字`); $('cvfile').value='';}
-    }catch(e){note(e.message);}finally{if(token===epoch)$('steps').inert=main.inert=false;}
-  }
-  $('cvfile').onchange=e=>load(e.target.files[0]);
+  const load=bindResumeInput('cvfile',['find','applyPrefs','inlineDiag','example','replace','browse'].map($),fill);
   $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('hover');};
   $('drop').ondragleave=()=>$('drop').classList.remove('hover');
   $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('hover');load(e.dataTransfer.files[0]);};
@@ -664,11 +694,19 @@ function diagnosis(){
   highlight('diagnose');
   if(!s.resume.trim()){
     dialog('用经历找方向',`<p>不需要完整简历。写一段真实经历，或选择文件。可以略去姓名、电话和邮箱。</p>
+    ${resumeInput('diagInput')}
     <label>项目或简历原文<textarea id="diagText" rows="7" maxlength="40000" placeholder="我在什么项目里，用什么方法解决了什么问题？怎样验证结果？"></textarea></label>
+    <small id="diagInfo">${resumeFormats} <span class="fileLimit">· 最大 8 MB</span></small>
     <div class="row"><button class="link" id="diagSample">试用虚构经历</button><button class="link" id="diagFile">选择简历文件</button></div>
     <div class="bar"><small>仅用于本次诊断与匹配</small><button class="primary" id="runDiag">开始诊断</button></div>`);
-    act('diagSample',()=>{$('diagText').value='示例同学 · 2027 届本科\n项目经历\n智能小车视觉感知\n- 我用 Python、OpenCV 和 YOLO 实现目标检测，分析不同照度下的误检。\n- 用测试集对比了两套模型的召回率。\n机械臂联调\n- 使用 ROS2 传递相机数据，完成机械臂联调。';});
-    act('diagFile',()=>{original();$('cvfile').click();});
+    act('diagSample',()=>{$('diagInfo').textContent='虚构样例 · 可自由编辑';$('diagInputStatus').hidden=true;$('diagText').value='示例同学 · 2027 届本科\n项目经历\n智能小车视觉感知\n- 我用 Python、OpenCV 和 YOLO 实现目标检测，分析不同照度下的误检。\n- 用测试集对比了两套模型的召回率。\n机械臂联调\n- 使用 ROS2 传递相机数据，完成机械臂联调。';});
+    act('diagFile',()=>$('diagInput').click());
+    bindResumeInput('diagInput',[$('runDiag'),$('diagSample'),$('diagFile')],(text,label)=>{
+      if($('diagText').value.trim()&&!confirm('用文件内容替换刚才填写的经历？'))return false;
+      $('diagText').value=text;
+      $('diagInfo').textContent=label+' · 请核对分段与项目归属';
+      return true;
+    });
     act('runDiag',()=>{
       const value=$('diagText').value.trim();
       if(!value){$('diagText').focus();return;}

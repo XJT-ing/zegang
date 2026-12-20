@@ -9,11 +9,13 @@
 ## 怎么用
 
 1. **直接搜岗位。** 试试“深圳，本科，机器人感知，每周能去三天”。在细化条件里确认学历、届别、出勤和实习时长。严格筛选排除已知冲突，未明确的要求请回企业原站核实。
-2. **用项目定位方向。** 粘贴简历或导入 TXT，也可以试用虚构经历。逐个项目核对个人行动、仅列出的工具和仍需确认的团队分工。
+2. **用项目定位方向。** 从首页“添加简历或项目经历”或“诊断”里选择文字版 PDF、Word（.docx）或 TXT，也可以直接粘贴或试用虚构经历。逐个项目核对个人行动、仅列出的工具和仍需确认的团队分工。
 3. **回答一次，按岗位选用。** 最多选三个岗位，回答共同关注的问题。查看每岗新增的行动证据、排序分、名次和同分情况。没做过的事情可以跳过。
 4. **检查并导出。** 逐份编辑项目顺序和内容，确认后导出 DOCX 或 ZIP。在“我的”里收藏岗位、记录投递和跟进日期。
 
 <p align="center"><img width="30%" src="results/release/手机首页.png" alt="按求职意向筛选岗位"> <img width="30%" src="results/release/简历诊断.png" alt="按项目查看方向依据"> <img width="30%" src="results/release/双岗简历.png" alt="一次回答如何影响两个岗位"></p>
+
+**手机和电脑导入**　电脑也可以把文件拖到首页的选择区。浏览器在本地提取正文，单个文件最多 8 MB、4 万字，PDF 最多 15 页。请检查分栏、项目归属和数字，再开始诊断。旧版 `.doc` 请先另存为 `.docx`，纯图片或扫描页请先识别文字。若应用内浏览器打不开文件选择器，可以用系统浏览器打开同一网址。
 
 首次联网打开后，若页脚显示缓存完成，可在同一浏览器断网重开。浏览器清理缓存、无痕窗口和部分内置浏览器会影响离线使用。连接企业原站仍需联网。进入新版本前建议先导出草稿。
 
@@ -47,16 +49,21 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```sh
 python -B -m tools.build_portable --from-page
 python -B -m unittest discover -s tests -p test_pages.py
-node --test tests/diagnosis.test.cjs tests/evidence_journey.test.cjs tests/demo_browser.test.cjs tests/workbench_flow.test.cjs extension/tests/capture.test.cjs
+node --test tests/diagnosis.test.cjs tests/evidence_journey.test.cjs tests/demo_browser.test.cjs tests/resume_import.test.cjs tests/workbench_flow.test.cjs extension/tests/capture.test.cjs
 node tools/study_contributions.cjs --verify
 ```
 
-最后一条仅用于与[冻结记录](results/release/追问对照.json)同版本的快照。快照更新后可用 `node tools/study_contributions.cjs` 单独查看新结果。
+手机导入的浏览器集成测试可单独运行。测试环境需有 `python-docx` 和 `playwright-core`，把 `ZEGANG_BROWSER` 指向已安装的 Chromium 或 Edge 可执行文件，运行 `node --test tests/resume_import.test.cjs`。测试使用临时生成的虚构简历，在断网条件下检查导入、拖放、诊断和导出回读。未设置浏览器时只运行基础测试。
+
+网页构建直接校验并内嵌已固定版本的 PDF 组件。升级组件时按 [打包脚本](tools/pack_pdfjs.py) 中的版本和命令重新打包，复核来源、授权声明和 `tools/build_demo.py` 中的摘要后重新测试。GitHub 语言统计排除构建产物和第三方依赖，保留手写界面、算法与测试代码。
+
+上面命令中的实验核验仅用于与[冻结记录](results/release/追问对照.json)同版本的快照。快照更新后可用 `node tools/study_contributions.cjs` 单独查看新结果。
 
 | 路径 | 内容 |
 | --- | --- |
 | [docs](docs/) | Pages 入口、离线缓存脚本、固定二维码和冻结实验页 |
 | [workbench](workbench/) | 浏览器交互、个人贡献识别、推荐、接续、Word 导出和本机服务 |
+| [vendor/pdfjs](vendor/pdfjs/) | 随网页分发的 [PDF.js](https://github.com/mozilla/pdf.js) 离线组件及中文字符映射，见[授权声明](vendor/pdfjs/NOTICE.txt) |
 | [tools](tools/) | 清洗、EDA、训练与迁移、岗位更新、发布及复现实验脚本 |
 | [extension](extension/) | 用户主动选择岗位内容的浏览器扩展原型 |
 | [tests](tests/) | 数据处理、前端流程和发布检查 |
