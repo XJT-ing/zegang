@@ -1,5 +1,10 @@
 * text=auto eol=lf
 *.png binary
 *.cmd text eol=crlf
-/docs/index.html -text
-/择岗.html -text
+# Release bundles contain generated markup, embedded data and compiled assets.
+/docs/index.html -text linguist-generated=true
+/择岗.html -text linguist-generated=true
+/docs/study.html linguist-generated=true
+/tests/fixtures/demo_catalog.js linguist-generated=true
+/vendor/** linguist-vendored=true
+*.gz binary
