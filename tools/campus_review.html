@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>择岗 · 校园人工评价</title>
+<link rel="icon" href="data:,">
+<style>__CSS__</style>
+</head>
+<body>
+<header><div class="wrap row">
+<button id="home" class="brand plain" aria-label="返回任务首页"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0a6954"/><path d="M9 10h18L9 26h18" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="26" cy="20" r="3.6" fill="#efbb69"/></svg>择岗 <span>校园人工评价</span></button>
+<div class="actions"><span id="sync" role="status"></span><button id="help" class="plain">评分说明</button><button id="backup">备份与恢复</button></div>
+</div></header>
+<div class="wrap"><div id="warning" role="alert" hidden></div>
+<main id="app"><p>正在读取本地任务…</p></main>
+<footer>岗位原文仅供本机评阅　·　不提交个人简历　·　评估日 <span id="date"></span></footer>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+<div id="notice" role="status" hidden></div>
+<script type="application/json" id="queue">__QUEUE__</script>
+<script>__JS__</script>
+</body></html>

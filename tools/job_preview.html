@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>择岗 · 个人求职工作台</title>
+<style>
+:root{--ink:#182e2b;--dim:#526763;--line:#d6dfd7;--paper:#fffefa;--green:#0a6954;--light:#e2f2e8;--orange:#a65221;--cream:#fff0d9}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ef;color:var(--ink);font:16px/1.65 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.file,a{cursor:pointer;text-decoration:none;transition:background .15s}
+button,.file{border:1px solid var(--line);border-radius:10px;padding:9px 16px;background:var(--paper);font-weight:600;font-size:15px}
+button:hover,.file:hover{background:#e8eee7}
+button:disabled{cursor:default;opacity:.48}
+button:focus-visible,a:focus-visible{outline:3px solid #e6a533;outline-offset:2px}
+.primary{background:var(--green);color:#fff;border-color:var(--green);padding:11px 23px}
+.primary:hover{background:#074f40}
+.link,a{border:0;background:none;color:var(--green);padding:5px;font-size:14px;font-weight:600}
+.link:hover,a:hover{text-decoration:underline;background:none}
+header,.row,.inline,.brand,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{max-width:1140px;margin:auto;padding:19px 32px}
+.brand{font-size:22px;font-weight:750;letter-spacing:.05em;gap:10px}.brand small{border-left:1px solid #bcc9c2;padding-left:13px;margin-left:3px;font-weight:500}
+main,footer,nav{max-width:900px;margin:auto;padding:0 24px}
+nav{margin-top:10px;margin-bottom:28px;justify-content:space-between;gap:0}
+nav button{display:flex;align-items:center;gap:9px;background:none;border:0;font-size:14px;padding:7px 0;color:var(--dim)}
+nav span{display:grid;place-items:center;height:29px;width:29px;border-radius:50%;border:1px solid #bbc9c0;font-size:13px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);cursor:pointer;vertical-align:middle}nav i{height:1px;flex:1;background:#ccd7ce;margin-inline:18px}
+nav [aria-current=step]{color:var(--green)}
+nav [aria-current=step] span{background:var(--green);color:white;border-color:var(--green)}
+h1,h2,h3{margin:0;line-height:1.45;overflow-wrap:anywhere}h1{font-size:clamp(25px,3.6vw,36px);font-weight:690;letter-spacing:-.02em}h2{font-size:20px}h3{font-size:16px}
+p{margin:6px 0 12px}small,.dim,footer{color:var(--dim);font-size:14px}.dim{margin:5px 0 0}
+.intro{margin-bottom:20px}.card{border-radius:19px;background:var(--paper);border:1px solid var(--line);padding:24px 28px;margin:13px 0;box-shadow:0 4px 12px #163f2b04}
+.hero{background:#0e4239;color:#fff;padding:27px 32px;position:relative;overflow:hidden;border-radius:20px;margin:0 0 18px}
+.hero .dim{color:#d0e6db;max-width:74%;font-size:15px}.hero svg{position:absolute;right:28px;top:4px;width:155px}
+input:not([type=file]):not([type=checkbox]),textarea,select{border:1px solid #ccd8d0;border-radius:10px;padding:10px 13px;background:#fff;width:100%}
+select{width:auto;max-width:100%}
+textarea{display:block;resize:vertical;min-height:110px;line-height:1.65}
+input:focus,textarea:focus,select:focus{outline:2px solid #308b6d;outline-offset:1px}
+label{font-weight:600;display:block;font-size:15px}label select{margin-left:8px;font-weight:400}
+.mt{margin-top:17px}.space{margin:10px 0}.pills{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-block;border-radius:7px;background:#ecf0eb;color:#405951;padding:3px 9px;font-size:13px;font-weight:550}
+.ok{background:var(--light);color:#0e6551}.warn{background:var(--cream);color:#914412}
+details{margin:12px 0 0}summary{cursor:pointer;font-size:14px;color:var(--green);font-weight:600}
+details p,.text{overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px}
+.selected{border:1.6px solid var(--green);background:#f8fff9}
+.selected .choose,button.active{background:var(--light);color:var(--green);border-color:#a4c7b8}
+.working{display:flex;align-items:start;justify-content:space-between;gap:13px}
+.working>div{flex:1;min-width:0}.choose{white-space:nowrap}
+.note{padding:11px 14px;background:var(--light);border-radius:9px;font-size:14px;margin:13px 0}
+.caution{background:var(--cream);color:#7a401c}
+.bottom{position:sticky;bottom:10px;background:var(--ink);padding:15px 19px;border-radius:15px;color:#fff;box-shadow:0 6px 28px #001b1b22;margin:16px 0;z-index:3}
+.bottom button{color:#17362c;border:0;background:#c0edc8}.bottom button:hover{background:#a9ddb5}
+.bottom small{color:#e6ede7}.error{font-size:14px;color:#983e13;font-weight:600}
+.answer{padding:15px;border-left:3px solid var(--green);background:#edf6ee;margin:16px 0}
+section+section{margin-top:17px}
+footer{text-align:center;padding:18px 24px 38px;font-size:13px}
+ul{margin:6px 0;padding-left:22px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.95;margin:14px 0}
+.fine{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.tagline{font-size:12px;letter-spacing:.12em;color:#9ddabf;font-weight:600;margin-bottom:5px}
+@media(max-width:640px){header{padding:14px 16px}main,nav,footer{padding-inline:14px}.brand small{display:none}nav{margin:5px auto 21px}nav i{margin-inline:6px}nav button{gap:3px;font-size:12px;flex-direction:column}nav span{width:24px;height:24px;font-size:12px}.card,.hero{padding:18px 16px}.hero svg{display:none}.hero .dim{max-width:100%}h2{font-size:18px}button,.file{font-size:14px;padding:8px 10px}.bottom{padding:12px}.working{flex-direction:column;gap:8px}.row,.inline{gap:8px}.primary{padding:10px 16px}label select{margin-left:4px}.bottom small{font-size:12px}}
+</style></head>
+<body><header><div class="brand"><svg viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#0a6954"/><path d="M9 10h20L12 28h17" fill="none" stroke="#e1f6e5" stroke-width="3.3" stroke-linejoin="round"/><circle cx="27" cy="20" r="3.3" fill="#f1c473"/></svg>择岗<small>个人求职工作台</small></div><div class="inline"><span class="chip ok">离线原型</span><button id="clear" class="link">清空本次</button></div></header>
+<nav id="steps" aria-label="流程"></nav><main id="main"></main>
+<footer>个人资料仅留在当前页面，刷新即清空。岗位来自 Job Radar 本地快照或你的手动导入。<br>打开原站会访问外部网站，岗位时效与申请条件请以原站为准。</footer>
+<script id="dataset" type="application/json">__DATASET__</script>
+<script>
+
+"use strict";
+const $=x=>document.getElementById(x), main=$('main'), data=JSON.parse($('dataset').textContent);
+const esc=x=>String(x??'').replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
+const chip=(t,c='')=>`<span class="chip ${c}">${esc(t)}</span>`;
+const omitted=new Map()
+const clean=t=>t.normalize('NFKC').toLowerCase().trim();
+const jobs=data.jobs.map(([id,co,title,where,url,seen,end,role,need,skills])=>({id,co,title,where,url,seen,end,role,need,skills}));
+const groups=[
+['计算机视觉','视觉算法','视觉感知','图像处理','图像质量','目标检测','图像分割','视觉模型','图像识别'],
+['机器人','机器人感知','具身智能','自动驾驶','运动控制','SLAM','路径规划','传感器'],
+['嵌入式','嵌入式开发','单片机','固件','硬件开发','MCU','STM32','RTOS'],
+['数据分析','数据挖掘','商业分析','数据开发','数据仓库','数据科学','数据可视化'],
+['多模态','大模型','机器学习','深度学习','模型训练','自然语言处理'],
+['电子信息','数字电路','FPGA','集成电路','芯片设计','模拟电路','Verilog']
+];
+const vocab=[...new Set([...groups.flat(), ...jobs.flatMap(j=>j.skills),'Excel','C++','Python','PyTorch','Java','Matlab','Linux','Git','Docker','JavaScript','OpenCV','SQL','ROS','模型部署','数据清洗','数据标注','模型评估','实验设计','数据处理','模型优化','通信协议','算法优化','信号处理','用户研究','产品设计','活动策划','电路设计','视频处理','可视化','算法部署','项目管理','软件开发','数据结构','技术文档'])];
+const sample='使用 Python 和 OpenCV 整理图像样本，比较不同压缩参数下的图像质量。\\n用 C++ 读取传感器数据，参与机器人联调并记录异常情况。\\n使用 SQL 做数据清洗，绘制实验结果图并编写项目说明。'.replaceAll('\\n','\n');
+const s={step:0,cv:'',target:'',level:'本科',days:'3',extra:[],sel:[],rank:[],questions:[],answers:[],idx:0,tab:0,more:5,filter:'good',example:false};
+const lines=t=>t.split(/\n+/).map(x=>x.trim()).filter(Boolean)
+
+const opts=(items,current)=>items.map(x=>`<option value="${x}" ${x===current?'selected':''}>${x}</option>`).join('')
+const msg=t=>{$('notice').textContent=t}
+function step(n,scroll=true){
+ s.step=n;
+ $('steps').innerHTML=['通用简历','挑选岗位','补充经历','一岗一稿'].map((k,i)=>`${i?'<i></i>':''}<button data-go="${i}" ${i===n?'aria-current="step"':''} ${i>n?'disabled':''}><span>${i<n?'✓':i+1}</span>${k}</button>`).join('')
+ for(const b of $('steps').querySelectorAll('button'))b.onclick=()=>{const i=+b.dataset.go;if(i<n)step(i)}
+ ;[profile,selectJobs,ask,draft][n]();
+ if(scroll)window.scrollTo(0,0)
+}
+$('clear').onclick=()=>{if(confirm('清空本次输入、选择和问答？已经下载的文件会保留。'))location.reload()}
+function profile(){
+ main.innerHTML=`<div class="hero"><div class="tagline">深圳实习 · ${data.date} 快照</div><h1>一份经历，准备多份申请</h1><p class="dim">从 ${data.companies} 家企业的 ${data.groups.toLocaleString()} 组岗位里找方向。选好几份工作后，共同的问题只答一次。</p><svg viewBox="0 0 160 155" aria-hidden="true"><g transform="rotate(-14 72 82)"><rect x="23" y="23" width="82" height="105" rx="8" fill="#86cab1"/></g><g transform="rotate(10 90 80)"><rect x="49" y="20" width="82" height="109" rx="8" fill="#f6f2db"/><path d="M65 40h27M65 54h49M65 63h46M65 78h35M65 87h24" stroke="#49776b" stroke-width="4" stroke-linecap="round"/><circle cx="117" cy="109" r="23" fill="#f1c574"/><path d="m106 109 7 7 14-15" fill="none" stroke="#23423a" stroke-width="4" stroke-linecap="round"/></g></svg></div>
+ <div class="card"><div class="row"><label for="cv">粘贴通用简历或项目经历</label><div class="inline"><button class="link" id="example">试用虚构样例</button><button id="upload">导入 TXT</button><input id="file" type="file" accept=".txt,text/plain" hidden></div></div>
+ <textarea id="cv" rows="4" class="space" placeholder="建议每行一段真实经历。可以去掉电话、姓名和邮箱。">${esc(s.cv)}</textarea>
+ <div class="row"><small id="mode">${s.example?'当前为虚构样例。正式使用前请清空。':'只在本地处理。Word 或 PDF 可复制文字到这里。'}</small></div>
+ <div class="mt"><label for="target">想做什么工作？</label><input id="target" class="space" value="${esc(s.target)}" placeholder="例如 计算机视觉、机器人感知、嵌入式"></div>
+ <div class="row"><div class="inline"><label>当前学历<select id="level">${opts(['本科','硕士','博士','未填'],s.level)}</select></label>
+ <label>每周最多<select id="days">${['1','2','3','4','5','6','7',''].map(x=>`<option value="${x}" ${x===s.days?'selected':''}>${x?x+' 天':'未填'}</option>`).join('')}</select></label></div>
+ <button class="primary" id="find">找一批岗位　→</button></div>
+ <div class="error" role="status" id="notice"></div></div>
+ <p class="dim">这是本地检索和问答原型，使用词项匹配与规则。未连接招聘账号，不代表实时在招。下一步可以批量粘贴其他岗位。</p>`
+ const fields=['cv','target','level','days']
+ function sync(){for(const k of fields)s[k]=$(k).value}
+ for(const k of fields)$(k).oninput=sync
+ $('example').onclick=()=>{
+  if(s.cv.trim()&&s.cv!==sample&&!confirm('用虚构经历替换输入框中的文字？'))return;
+  s.cv=sample;s.target='计算机视觉、机器人感知';s.level='本科';s.days='3';s.example=true;profile()
+ }
+ $('upload').onclick=()=>$('file').click()
+ $('file').onchange=async e=>{
+   const f=e.target.files[0];if(!f)return;
+   if(!/\.txt$/i.test(f.name)||f.size>500000)return msg('请选择 500 KB 以内的 UTF-8 文本。')
+   try{const t=await f.text();if(!t.trim())return msg('文件为空。');s.cv=t;s.example=false;profile()}catch{msg('读取失败，可以复制文字后粘贴。')}
+ }
+ $('find').onclick=()=>{
+  sync()
+  if(!s.cv.trim()||!s.target.trim())return msg('请填写至少一条经历和一个目标方向，或点“试用虚构样例”。')
+  const key=JSON.stringify(fields.map(k=>s[k]))
+  if(s.key&&s.key!==key&&!confirm('修改档案会重新匹配并清空当前选岗与问答。继续吗？'))return
+  if(s.key!==key){omitted.clear();s.sel=[];s.questions=[];s.answers=[];s.filter='good';s.more=5}
+  s.key=key;rank();step(1)
+ }
+}
+const boundaries=new Map()
+function has(text,term){
+ const key=clean(term)
+ if(!text.includes(key))return false
+ if(!/^[a-z0-9+# ]+$/i.test(key))return true
+ if(!boundaries.has(key))boundaries.set(key,new RegExp('(^|[^a-z0-9_])'+key.replaceAll('+','\\+')+'($|[^a-z0-9_])'))
+ return boundaries.get(key).test(text)
+}
+function evidenceTerms(t){
+ const text=clean(t)
+ return vocab.filter(x=>has(text,x))
+}
+function parse(j){
+ const hay=j.need+' '+j.role, norm=clean(hay), title=clean(j.title)
+ const graduate=/(?:研究生|硕士|博士)(?:及以上学历|及以上|学历及以上|在读|学历要求)/.test(j.need)&&!/(本科|学士|硕士优先|研究生优先)/.test(j.need)
+ const week=hay.match(/(?:每周(?:至少|不少于|可|能|到岗|实习|出勤|保证|工作|需|可以|在岗|来|达|约|\s){0,8}|每周出勤[:：]\s*)([1-7一二三四五六七])\s*天(?!\s*优先)/)
+ const count=week?Number(week[1])||' 一二三四五六七'.indexOf(week[1]):0
+ const why=[],alert=[]
+ if(count){(s.days&&+s.days<count?why:alert).push(`原文含“${week[0]}”`)}
+ else alert.push('出勤天数待核实')
+ if(graduate)(s.level==='本科'?why:alert).push('原文有研究生学历要求，请核对')
+ if(j.end&&j.end<new Date().toLocaleDateString('sv-SE'))why.push('记录的截止日期已过')
+ const direct=s.words.filter(x=>title.includes(x)),matches=s.words.filter(x=>norm.includes(x)||title.includes(x))
+ const shared=s.terms.filter(x=>has(norm,x)||has(title,x))
+ const near=s.expand.filter(x=>title.includes(x)||norm.includes(x))
+ const score=direct.length*20+matches.length*8+Math.min(near.length,4)*2+Math.min(shared.length,6)+Number(near.some(x=>title.includes(x)))*6
+ return {...j,why,alert,shared,near,matches,score}
+}
+function rank(){
+ s.words=[...new Set(clean(s.target).split(/[\s,、/;；，。|]+/).filter(Boolean))]
+ s.terms=evidenceTerms(s.cv)
+ s.expand=[...new Set(groups.filter(g=>g.some(x=>s.words.some(w=>w.includes(clean(x))||clean(x).includes(w)))).flat().map(clean))].filter(x=>!s.words.includes(x))
+ const seen=new Map()
+ for(const j of [...s.extra,...jobs]){
+  const a=parse(j),orig=seen.get(a.id)
+  if(!orig||a.score>orig.score)seen.set(a.id,a)
+ }
+ s.rank=[...seen.values()].sort((a,b)=>b.score-a.score||a.id-b.id)
+}
+function current(){return s.sel.map(x=>s.rank.find(j=>j.id===x)).filter(Boolean)}
+function jd(j){return `<details><summary>查看岗位依据和来源</summary><p>${esc(j.need||'未提供独立的要求字段')}</p>${j.role?`<p>${esc(j.role)}</p>`:''}<small>${j.url?'Job Radar · '+esc(j.seen)+' 观测':'本次手动导入'} ${j.end?' · 截止 '+esc(j.end):' · 截止日期未知'}</small>${j.url?`　<a href="${esc(j.url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">去原站核实 ↗</a>`:''}</details>`}
+
+function selectJobs(){
+ const all=s.rank, choices={good:all.filter(j=>j.score&&!j.why.length&&(j.near.length||j.matches.length)),warn:all.filter(j=>j.why.length&&(j.near.length||j.matches.length)),paste:all.filter(j=>j.id<0),picked:current(),list:all}
+ const labels={good:'方向相关',warn:'可能冲突',paste:'手动加入',picked:'已选岗位',list:'全部'}
+ const filtered=choices[s.filter]
+ main.innerHTML=`<div class="intro"><h1>挑选想投的岗位</h1><p class="dim">按方向、相关词和简历词项重合排序。条件仅作提示，未核实项不视为已满足。</p></div>
+ <div class="card"><div class="row"><div class="pills">${chip(s.target,'ok')}${chip(s.level)}${chip(s.days?'每周最多 '+s.days+' 天':'出勤未填')}</div><button class="link" id="edit">改条件</button></div>
+ <details><summary>为什么会找到这些岗位？</summary><p>逐词查询标题和正文，并入相近方向后去重。简历只用来找共同词，不代表你已掌握对应技能。当前扩展词为 ${esc(s.expand.join('、')||'无')}。默认先展示前 5 组。</p><p>按原项目的重复组取最相关的一条。学历和出勤提醒采用简易规则，可能漏报或误报。手动岗位只在本次导入列表内按相同内容去重。</p></details>
+ <details id="imports"><summary>＋ 批量加入其他岗位描述</summary><p class="dim">每条第一行写公司和岗位，余下粘贴可使用的 JD 正文。岗位之间用单独一行 --- 分隔。不会打开链接或使用招聘账号。</p>
+ <textarea id="pasted" class="mt" rows="5" placeholder="甲公司 · 视觉实习生&#10;要求熟悉 Python、目标检测&#10;---&#10;乙公司 · 数据分析实习生&#10;能使用 SQL 和 Python"></textarea>
+ <div class="inline mt"><button id="import">加入本次候选</button><span role="status" class="error" id="notice"></span></div></details></div>
+ <div class="pills">${Object.keys(choices).map(k=>`<button data-filter="${k}" class="${s.filter===k?'active':''}">${labels[k]} ${choices[k].length}</button>`).join('')}</div>
+ <div id="list">${filtered.slice(0,s.more).map(j=>`<article data-id="${j.id}" class="card ${s.sel.includes(j.id)?'selected':''}"><div class="working"><div><small>${esc(j.co)}　·　${esc(j.where)}</small><h2>${esc(j.title)}</h2></div><button class="choose" data-pick="${j.id}" aria-pressed="${s.sel.includes(j.id)}">${s.sel.includes(j.id)?'✓ 已选':'＋ 选入'}</button></div>
+ <div class="pills space">${[...j.why,...j.alert].map(t=>chip(t,'warn')).join('')}</div>
+ <p class="dim">方向线索　${esc([...j.matches,...j.near].slice(0,5).join('、')||'需读原文')}<br>简历同词　${esc(j.shared.slice(0,7).join('、')||'暂无词表内重合')}</p>
+ ${jd(j)}</article>`).join('')||`<div class="card"><h2>这一组暂无结果</h2><p>可改用简短的方向词，切换到全部岗位或加入自己的 JD。</p></div>`}</div>
+ ${filtered.length>s.more?`<button id="more">再看 ${Math.min(10,filtered.length-s.more)} 组</button>`:''}
+ <div class="bottom row"><div><b id="summary"></b><br><small id="picked"></small></div><button id="next">一起准备简历　→</button></div>`
+ const update=()=>{
+   document.querySelector('[data-filter="picked"]').textContent='已选岗位 '+s.sel.length
+   $('summary').textContent=`已选 ${s.sel.length} / 3 个岗位`
+   $('picked').textContent=current().map(j=>j.co+' · '+j.title.slice(0,12)).join(' / ')||'选择 1 至 3 个岗位，建议先试两个。'
+   $('next').disabled=!s.sel.length
+   for(const b of document.querySelectorAll('[data-pick]')){
+    const on=s.sel.includes(+b.dataset.pick)
+    b.textContent=on?'✓ 已选':'＋ 选入';b.setAttribute('aria-pressed',on)
+    b.closest('article').classList.toggle('selected',on)
+    b.disabled=!on&&s.sel.length>=3
+   }
+ }
+ update()
+ $('edit').onclick=()=>step(0)
+ $('import').onclick=()=>{
+  const rows=$('pasted').value.trim().split(/^\s*-{3,}\s*$/m).map(lines)
+  if(rows.length>50||rows.some(a=>a.length<2))return msg('一次 1 至 50 个职位，每条都要标题和下一行的正文。')
+  const old=s.extra.length
+  for(const [title,...rest] of rows){
+   const need=rest.join('\n')
+   if(!s.extra.some(j=>clean(j.title+j.need)===clean(title+need)))s.extra.unshift({id:-(s.extra.length+1),title,need,co:'自行加入',where:'地点请核实',url:'',role:'',end:'',skills:[]})
+  }
+  if(s.extra.length===old)return msg('这些岗位已经加入。')
+  rank();s.filter='paste';s.more=5;step(1)
+ }
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{s.filter=b.dataset.filter;s.more=5;selectJobs()})
+ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+   const k=+b.dataset.pick
+   if(s.answers.some(Boolean)&&!confirm('变更岗位会重建问题并清除已填写的回答。继续吗？'))return
+   s.sel=s.sel.includes(k)?s.sel.filter(x=>x!==k):s.sel.concat(k)
+   s.questions=[];s.answers=[];if(s.filter==='picked')selectJobs();else update()
+ })
+ if($('more'))$('more').onclick=()=>{s.more+=10;selectJobs()}
+ $('next').onclick=()=>{if(!s.questions.length)prepare();s.idx=0;step(2)}
+}
+function prepare(){
+ const js=current()
+ const terms=js.map(j=>evidenceTerms(j.role+' '+j.need+' '+j.title))
+ const shared=terms[0].filter(t=>terms.every(a=>a.includes(t)))
+ const topic=shared.find(x=>s.terms.includes(x))||shared[0]
+ const general=topic?`岗位提到了 ${topic}。你实际用它做过哪一步？`:'哪一段经历最能说明你解决问题的方式？'
+ s.questions=[{ids:s.sel.slice(),title:general,help:'请用可放进简历的一句话，说明个人角色、具体动作和能核对的结果。只填对以下所有岗位都适用的内容。'}]
+ js.forEach((j,i)=>{
+   const t=terms[i].filter(x=>!shared.includes(x))
+   const focus=t.find(x=>s.terms.includes(x))||t[0]||j.title
+   s.questions.push({ids:[j.id],title:`针对“${focus}”，你希望突出哪项真实贡献？`,help:'这条回答只用于当前岗位。可以写工具、解决的困难、实验或验证方法。没有相关经验可跳过。'})
+ })
+ s.answers=[];s.idx=0;s.tab=0
+}
+function ask(){
+ const q=s.questions[s.idx], done=s.idx===s.questions.length-1
+ const js=current().filter(j=>q.ids.includes(j.id))
+ main.innerHTML=`<div class="intro"><div class="row"><h1>把经历说具体</h1><strong>第 ${s.idx+1} / ${s.questions.length} 问</strong></div><p class="dim">逐条确认可以引用的事实。选“没有或跳过”时，本条内容不会写入任何草稿。</p></div>
+ <section class="card"><div class="pills">${chip(js.length>1?'共同问题 · 只问一次':s.idx===0?'基础问题':'仅用于当前岗位','ok')}</div>
+ ${js.map(j=>`<div class="fine"><b>${esc(j.co)}　${esc(j.title)}</b>${jd(j)}</div>`).join('')}
+ <div class="answer"><h2>${esc(q.title)}</h2><p class="dim">${esc(q.help)}</p></div>
+ <label for="answer">可直接引用的补充经历</label><textarea id="answer" rows="3" class="space" placeholder="请只写真实参与的工作，避免将团队成果当作个人成果。">${esc(s.answers[s.idx]||'')}</textarea>
+ <div id="notice" role="status" class="error"></div><details><summary>对照通用简历</summary><p>${esc(s.cv)}</p></details>
+ <div class="row mt"><button class="link" id="prev">← ${s.idx===0?'返回选岗':'上一问'}</button><div class="inline"><button id="skip">没有或跳过</button><button class="primary" id="save">${done?'确认并看草稿':'确认并继续'} →</button></div></div></section>
+ <small>问题由岗位词项和模板生成。只有“确认”会保存输入。回到上一问或从顶部返回后，可重新确认或跳过以撤回。</small>`
+ function advance(t){s.answers[s.idx]=t;if(done){s.tab=0;step(3)}else{s.idx++;step(2)}}
+ $('save').onclick=()=>{let t=$('answer').value.trim();if(!t)return msg('请填写可引用的事实，或选择跳过。');advance(t)}
+ $('skip').onclick=()=>advance('')
+ $('prev').onclick=()=>{if(s.idx===0)step(1);else{s.idx--;step(2)}}
+}
+
+function draft(){
+ const js=current(),j=js[s.tab]
+ const hay=clean(j.title+' '+j.need+' '+j.role)
+ const byLine=lines(s.cv).map((text,pos)=>{
+   const terms=evidenceTerms(text).filter(x=>has(hay,x))
+   const tokens=[...new Set(terms)]
+   const value=tokens.reduce((a,x)=>a+(clean(j.title).includes(clean(x))?3:1),0)
+   return {text,tokens,value,pos}
+ }).sort((a,b)=>b.value-a.value||a.pos-b.pos)
+ const picks=byLine.filter(x=>x.value>0).slice(0,3)
+ const att=s.answers.map((v,i)=>({v,i})).filter(x=>x.v&&s.questions[x.i].ids.includes(j.id)).reverse()
+ const facts=[...att.map(x=>({text:x.v,label:'已确认 · 第 '+(x.i+1)+' 问'})),...picks.map(x=>({text:x.text,label:'简历第 '+(x.pos+1)+' 段 · '+x.tokens.slice(0,5).join(' / ')}))]
+ const uniq=facts.filter((v,k)=>facts.findIndex(x=>clean(x.text)===clean(v.text))===k)
+ const head=(s.example?'【虚构样例 · 请勿投递】\n':'')+j.co+' · '+j.title+'\n相关经历\n\n'
+ if(!omitted.has(j.id))omitted.set(j.id,new Set())
+ const skip=omitted.get(j.id)
+ const plain=()=>head+uniq.filter(x=>!skip.has(x.text)).map(x=>'• '+x.text).join('\n\n')
+ main.innerHTML=`<div class="intro"><h1>逐岗核对简历片段</h1><p class="dim">每份草稿从通用简历重新选段，再加入你确认的回答。保留原句，不自动添加技能或指标。</p></div>
+ <div class="pills">${js.map((job,k)=>`<button class="${k===s.tab?'active':''}" data-tab="${k}">${k+1} · ${esc(job.co==='自行加入'?job.title.slice(0,14):job.co)}</button>`).join('')}</div>
+ <section class="card"><div class="row"><h2>${esc(j.title)}</h2>${chip((s.tab+1)+' / '+js.length,'ok')}</div>
+ <p class="dim">${esc(j.co)} · ${esc(j.where)}</p>${jd(j)}
+ ${s.example?'<div class="note caution">当前底稿为虚构样例，请勿用于实际投递。</div>':''}
+ ${j.why.length?`<div class="note caution">待核对　${esc(j.why.join('，'))}</div>`:''}
+ <div class="fine"><h3>勾选要保留的经历</h3>${uniq.map((x,i)=>`<label class="mt"><input type="checkbox" data-line="${i}" ${skip.has(x.text)?'':'checked'}> <small>${esc(x.label)}</small><p class="text">${esc(x.text)}</p></label>`).join('')||'<p>没有发现可用的词表重合或已确认内容，请补充真实经历。</p>'}</div>
+ <details><summary>查看原始简历</summary><p>${esc(s.cv)}</p></details>
+ <div class="row fine"><div class="inline"><button id="revise">重新回答</button><button id="withdraw" ${s.answers[0]?'':'disabled'}>撤回共同回答</button></div>
+ <button class="primary" id="download" ${uniq.length?'':'disabled'}>下载本岗 TXT ↓</button></div><p class="dim" id="result" role="status"></p></section>
+ <div class="note">仅生成项目经历草稿。词项匹配可能包含否定、学习意向或其他无关内容。请核对每一条事实和岗位条件。撤回会更新当前各份草稿，已经下载的文件须另行处理。</div>
+ <button id="reselect" class="link">← 回到岗位列表</button>`
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{s.tab=+b.dataset.tab;draft()})
+ $('reselect').onclick=()=>step(1)
+ $('revise').onclick=()=>{s.idx=0;step(2)}
+ $('withdraw').onclick=()=>{s.answers[0]='';draft();$('result').textContent='已从所有岗位草稿中撤回共同回答。'}
+ function refresh(){ $('download').disabled=!uniq.some(x=>!skip.has(x.text)) }
+ for(const b of main.querySelectorAll('[data-line]'))b.onchange=()=>{
+   const t=uniq[+b.dataset.line].text
+   if(b.checked)skip.delete(t);else skip.add(t)
+   $('result').textContent='本岗位的导出内容已更新，其他岗位不受影响。'
+   refresh()
+ }
+ refresh()
+ $('download').onclick=()=>{
+   const blob=new Blob(['\ufeff',plain()],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob)
+   const a=document.createElement('a')
+   a.download=((s.example?'样例_':'')+j.co+'_'+j.title).slice(0,80).replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')+'_经历草稿_'+(s.tab+1)+'.txt'
+   a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)
+   $('result').textContent='已生成本岗草稿。未向任何平台发送。'
+ }
+}
+step(0)
+
+</script></body></html>

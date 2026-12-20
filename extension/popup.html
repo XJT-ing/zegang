@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>求职工作台 · 岗位夹</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 20V4h6l2 3h10v13Z" stroke-linejoin="round"/><path d="M8 13l3 3 5-5" stroke-linecap="round"/></svg></div>
+    <h1>岗位夹</h1><span>求职工作台</span>
+    <button id="clear" class="link">清空</button>
+  </header>
+  <section class="intro">
+    <p>在允许收录的招聘页使用。选中一段 JD 后点击，可只读这一段。</p>
+    <div class="row"><button id="capture" class="strong">读取当前页</button><button id="manual">＋ 手动填写</button></div>
+  </section>
+  <p id="status" role="status" aria-live="polite">核对岗位后可复制到工作台，或暂存再去下一页。</p>
+  <section id="tray" hidden>
+    <div class="row toolbar">
+      <label><input type="checkbox" id="all"> 全选</label>
+      <span id="counter"></span>
+      <button class="link" id="save">暂存已选</button>
+    </div>
+    <div id="items"></div>
+    <div class="row actions">
+      <button id="copy" class="strong">复制已选岗位</button>
+      <button id="download">下载 JSON</button>
+    </div>
+    <textarea id="fallback" readonly aria-label="手动复制岗位 JSON" hidden></textarea>
+    <p class="note">关闭弹窗会丢弃未暂存的编辑。暂存仅在此浏览器，下次打开时清理超过 24 小时的暂存。</p>
+  </section>
+  <template id="card">
+    <article>
+      <div class="row">
+        <input type="checkbox" class="pick">
+        <button class="expand" aria-expanded="false">
+          <b></b><small></small>
+        </button>
+        <button class="edit link">编辑</button>
+      </div>
+      <div class="fields" hidden>
+        <label>岗位名称<input name="title" required></label>
+        <label>公司<input name="company"></label>
+        <label>地点<input name="location"></label>
+        <label>职责或 JD 原文<textarea name="description" rows="5"></textarea></label>
+        <label>要求<textarea name="requirements" rows="3"></textarea></label>
+        <label>来源网址 · 自动去掉参数和锚点<input name="url" type="url" placeholder="可留空"></label>
+      </div>
+    </article>
+  </template>
+  <script src="capture.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

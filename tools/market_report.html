@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>择岗 · 市场样本与追问实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f3;color:#153831;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1000px;margin:36px auto;padding:0 18px}
+h1{line-height:1.24;font-size:clamp(26px,4vw,39px)}h2{font-size:21px;line-height:1.35;margin:0 0 12px}h3{font-size:16px}
+section,header{border:1px solid #d8e5dd;background:white;padding:clamp(16px,3vw,30px);margin:18px 0;border-radius:18px}
+header{background:#093f38;color:white}header small{color:#bcead6}header p{margin:0}label{display:inline-flex;align-items:center;gap:10px;margin:6px 5px 6px 0}
+select{background:white;color:#114639;border:1px solid #cadfd4;border-radius:10px;padding:9px;font:inherit;max-width:100%}
+b{color:#006c53}p{margin:.7em 0}small{color:#546d62}table{width:100%;border-collapse:collapse;font-size:15px;text-align:right}
+th,td{padding:11px 5px;border-bottom:1px solid #e0eae4}th:first-child,td:first-child{text-align:left}th{color:#516660;font-weight:500}
+.scroll{overflow:auto}i{display:block;height:8px;border-radius:30px;background:#078664;margin:5px 0 0 auto}
+td:nth-child(2) i{background:#a0bcb2}.skill{display:inline-block;padding:5px 10px;margin:4px;border-radius:8px;background:#eef8f2;color:#145540;font-size:14px}
+.case{background:#faf8ee;padding:16px;border-radius:12px}summary{cursor:pointer;padding:12px 0}
+@media(max-width:540px){body{font-size:15px}main{padding:0 10px;margin:10px auto}table{font-size:13px}td,th{padding:9px 3px}.scroll table{min-width:490px}label{display:flex;flex-wrap:wrap}}
+</style>
+<main><header><small id="stamp"></small><h1>一条补充经历，能改变哪些推荐？</h1><p id="intro"></p></header>
+<section><h2>01　岗位要求能识别到多少？</h2>
+<label>对照口径 <select id="pair"><option>全部样本</option><option>仅同一批岗位</option></select></label>
+<p id="count"></p>
+<table><thead><tr><th>字段</th><th>更新前</th><th>更新后</th><th>变化</th></tr></thead><tbody id="coverage"></tbody></table>
+<small>变化按百分点计算。仅同一批岗位按来源编号取交集，可减少样本扩充的影响。前版未统计实习时长和发布日期。详情核验指读取了公开详情页，字段覆盖只表示成功提取，并不衡量正确率。</small>
+<details id="audit" hidden><summary>抽查原文后，哪些条件容易漏掉？</summary>
+<p id="outcome"></p><p id="scope"></p>
+<small>按两类企业来源各抽一半。AI 根据岗位标题和原文条件片段记录四个字段的参考值，优先项、未提及和不能确定的门槛均记为未知。与规则开发使用同一助手，样本小，包含未知值的一致，不能代替独立人工标注。年级、专业及可协商范围仍要看原文。</small></details>
+</section>
+<section><h2>02　不同方向的技能需求</h2>
+<label>查看方向 <select id="area"></select></label><p id="sample"></p><div id="skills"></div>
+<p id="detail"></p><small>每个技能在同一岗位最多计一次。标签来自岗位工作和条件摘要，含加分项。招聘页面抽样有企业集中、信息截断与方向偏差，不能代表全市市场。</small></section>
+<section><h2>03　用相同岗位做五次对照</h2>
+<p>为六个虚构学生场景预设技能缺口。按补充前的顺序选同方向、提到目标词的两个岗位，优先选择不同企业。候选池、原简历和日常排序规则保持一致，只改变回答内容和适用范围。</p>
+<div class="scroll"><table><thead><tr><th>处理方式</th><th>比较数</th><th>新增行动依据</th><th>均分变化</th><th>升 / 平 / 降</th></tr></thead><tbody id="analysis"></tbody></table></div>
+<p id="ties" class="case"></p>
+<p><label>查看案例 <select id="case"></select></label><label>回答方式 <select id="treatment"></select></label></p>
+<div class="case" id="story"></div>
+<div id="delta"></div>
+<p><small>变化对照使用静态版。名次会受同分和其他候选移动影响。只授权第一岗时，第二岗分数不变，名次仍可能被动下移。新增行动依据按每个岗位中由行动支持的技能数变化求和。同一技能在不同岗位分别计数。此实验只验证机制，不能证明真实求职成功率提高。</small></p></section>
+</main><script>
+const d=/*DATA*/;
+const el=x=>document.getElementById(x),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const all=d.groups[0],s=d.study,labels={detail:'详情核验',degree:'学历',days:'每周出勤',years:'毕业届别',months:'实习时长',published:'发布日期'};
+const pct=x=>(x*100).toFixed(1)+'%',signed=x=>(x>0?'+':'')+x;
+el('stamp').textContent='择岗　/　课程实验　·　'+s.as_of+'　·　'+s.version;
+el('intro').textContent=all.companies+' 家企业的 '+all.n+' 个深圳实习岗位，前三家企业占 '+pct(d.top/all.n)+'。先看岗位条件有哪些缺失，再判断推荐结果能说明什么。';
+if(d.audit){
+ const a=d.audit.dev,b=d.audit.check;
+ el('audit').hidden=false;
+ el('outcome').textContent='第一批 '+a.n+' 个岗位发现漏读本科高年级、时长与周出勤连写的情况。四项字段一致数从 '+a.matched_before+' 提升到 '+a.matched_after+'，共 '+a.n*4+' 项。';
+ el('scope').textContent='另抽 '+b.n+' 岗复核，学历、出勤、时长和届别明确的分别有 '+b.positive.join('、')+' 项。共 '+b.matched_after+' / '+(b.n*4)+' 个字段与参考记录一致，四项都一致的岗位有 '+b.exact+' 个。';
+}
+function compare(){
+ const same=el('pair').selectedIndex===1,left=same?d.before:d.old,right=same?d.after:all.fields,n=same?d.matchedN:d.oldN,m=same?n:all.n;
+ el('count').textContent='更新前 '+n+' 岗　·　更新后 '+m+' 岗';
+ const cell=(x,total)=>`<td>${x} · ${pct(x/total)}<i style="width:${pct(x/total)}"></i></td>`;
+ el('coverage').innerHTML=Object.entries(labels).map(([k,t])=>{
+   const diff=+(100*(right[k]/m-left[k]/n)).toFixed(1),isNew=['months','published'].includes(k);
+   return `<tr><td>${t}</td>${isNew?'<td>未统计</td>':cell(left[k],n)}${cell(right[k],m)}<td>${isNew?'新增':signed(diff)}</td></tr>`;
+ }).join('');
+}
+el('area').innerHTML=d.groups.map(x=>'<option>'+esc(x.name)+'</option>').join('');
+function group(){
+ const g=d.groups[el('area').selectedIndex],f=g.fields;
+ el('sample').textContent=g.companies+' 家企业 · '+g.n+' 岗 · '+f.detail+' 岗核对过详情';
+ el('skills').innerHTML=g.skills.map(([t,n])=>`<span class="skill">${esc(t)}　${n} 岗</span>`).join('');
+ el('detail').textContent='仍待核实的岗位数　学历 '+(g.n-f.degree)+'　每周出勤 '+(g.n-f.days)+'　届别 '+(g.n-f.years)+'　时长 '+(g.n-f.months);
+}
+const conditions={team:'团队表述',mention:'只列技能',single:'个人行动 · 仅第一岗',both:'个人行动 · 两岗',withdraw:'撤回补充'};
+el('analysis').innerHTML=Object.entries(conditions).map(([k,name])=>{const x=s.summary[k];return `<tr><td>${name}</td><td>${x.pairs}</td><td>${x.deltaEvidence}</td><td>${signed(x.meanDeltaScore)}</td><td>${x.up} / ${x.unchanged} / ${x.down}</td></tr>`}).join('');
+const judged=s.rows.filter(row=>row.both).flatMap(row=>row.both);
+const solo=judged.filter(x=>x.beforeTies===1);
+el('ties').textContent='两岗都采用个人行动时，'+judged.length+' 个目标中有 '+(judged.length-solo.length)+' 个起初与其他候选同分。仅看起初分数唯一的 '+solo.length+' 个目标，'+solo.filter(x=>x.move>0).length+' 个上升，'+solo.filter(x=>x.move===0).length+' 个持平，'+solo.filter(x=>x.move<0).length+' 个下降。排序分用于比较候选，不能换算为录用概率。';
+el('case').innerHTML=s.rows.map(x=>'<option>'+esc(x.area)+' · '+esc(x.skill)+'</option>').join('');
+el('treatment').innerHTML=Object.values(conditions).map(t=>'<option>'+t+'</option>').join('');el('treatment').selectedIndex=3;
+function pick(){
+ const x=s.rows[el('case').selectedIndex],k=Object.keys(conditions)[el('treatment').selectedIndex];
+ if(x.skipped){el('story').textContent=x.skipped;el('delta').textContent='';return}
+ const answer={team:'团队完成了 '+x.skill+' 相关工作。',mention:'技能清单 '+x.skill,withdraw:'已撤回，不再参与试排。'}[k]||x.reply;
+ el('story').innerHTML='<b>原始经历</b>　'+esc(x.resume)+'<br><b>本次补充</b>　'+esc(answer);
+ el('delta').innerHTML=x[k].map((a,i)=>`<h3>${esc(x.jobs[i])}</h3><p>第 ${a.oldRank} 名 → 第 ${a.rank} 名　·　分数变化 ${signed(a.score)}　·　有行动依据 ${a.old} → ${a.now} 项</p><small>同分组人数 ${a.beforeTies} → ${a.afterTies}　·　${a.added.length?'新增 '+esc(a.added.join('、')):'未新增行动证据'}</small>`).join('');
+}
+el('pair').onchange=compare;el('area').onchange=group;el('case').onchange=el('treatment').onchange=pick;
+compare();group();pick();
+</script></html>

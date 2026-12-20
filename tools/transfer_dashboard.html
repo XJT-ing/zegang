@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从历史投递到校园选岗 · 迁移实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#142f2c;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+:root{--ink:#142f2c;--sub:#4e6a63;--green:#066950;--warm:#a15519;--edge:#d7e1d8}
+main{max-width:1140px;margin:auto;padding:28px 26px 52px}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,41px);letter-spacing:.01em;line-height:1.32;margin:13px 0}
+h2{font-size:21px}h3{font-size:16px}p{color:var(--sub);margin:6px 0}header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--edge);padding-bottom:14px}header b{letter-spacing:.1em}
+a,small,summary,.tag{color:var(--green);font-size:14px}summary{cursor:pointer}
+nav{justify-content:flex-start;gap:0;border-bottom:1px solid var(--edge);margin-top:15px}
+button,select{background:white;border:1px solid var(--edge);border-radius:8px;font:inherit;color:inherit;cursor:pointer;padding:7px 11px;max-width:100%}
+nav button{background:transparent;font-weight:bold;border:none;border-bottom:3px solid transparent;border-radius:0;padding:12px 20px;font-size:16px}
+nav button[aria-pressed=true]{color:var(--green);border-color:var(--green)}
+button:focus-visible,select:focus-visible{outline:3px solid #73c7a9}button:hover{color:var(--green);background:#e5eee5}
+.layout{display:grid;grid-template-columns:1.08fr 1fr;gap:18px;margin-top:20px;align-items:start}
+section{border:1px solid var(--edge);border-radius:16px;background:white;padding:22px;min-width:0}
+table{margin:13px 0 10px;border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--sub);font-size:13px}td,th{padding:6px 5px;border-bottom:1px solid #edf0eb}
+th:first-child,td:first-child{text-align:left}tr.em{background:#e8f4ec;color:#07533e;font-weight:700}
+.mini{font-size:13px}.anno{margin-top:17px;border-left:3px solid #dda254;padding:10px 14px;background:#fcf6ea;font-size:14px;color:#724823}
+.forest{margin:21px 0 12px}.line,.axis{display:grid;grid-template-columns:100px 1fr 75px;align-items:center;gap:6px}
+.line{width:100%;border:0;text-align:left;font-size:14px;padding:9px 7px}.line[aria-pressed=true]{background:#eaf4ed;font-weight:600}
+.line>span:last-child{text-align:right}.interval{height:4px;border-radius:2px;background:var(--tone);position:absolute;top:9px}
+.track{position:relative;height:22px}.track:before{content:"";position:absolute;left:33.333%;top:-10px;height:42px;border-left:1px dashed #809890}
+.track b{position:absolute;top:6px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;background:var(--tone)}
+.axis{padding:0 7px;color:var(--sub);font-size:12px}.axis div{display:flex;justify-content:space-between}
+#delta{font-size:26px;color:var(--green);font-weight:bold}.exhibit{margin-top:18px}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.case{background:#f5f8f4;border-radius:12px;padding:15px}.case div{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:6px}
+.dot{background:#d8e2d9;height:14px;flex:1;border-radius:3px}.hit{background:#0c8060}.case strong{min-width:27px}
+footer{color:var(--sub);font-size:13px;margin-top:19px}
+#picker{width:100%;margin:15px 0 10px}.ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.ranks div{background:#edf5ef;padding:12px;border-radius:9px;font-size:14px;color:var(--green)}
+.ranks b{display:block;font-size:28px}.ranks div:last-child{background:#f5f2e8;color:#865124}
+#jobName{font-size:20px;overflow-wrap:anywhere}#warnings{color:var(--warm)}
+@media(max-width:840px){.layout,.cases{grid-template-columns:1fr}main{padding:16px 12px}section{padding:14px}.line,.axis{grid-template-columns:82px 1fr 67px;font-size:12px}nav button{padding:9px;font-size:15px}td,th{padding:6px 3px;font-size:13px}.ranks div{font-size:12px}.case div{gap:4px}h2{font-size:18px}p{font-size:14px}}
+</style></head>
+<body><main>
+<header><b>择岗　/　模型迁移实验</b><a href="../eda/index.html">查看原始 EDA 与双向实验 ↗</a></header>
+<h1>历史投递规律能帮学生选岗吗？</h1>
+<p id="intro"></p>
+<nav><button id="hist" aria-pressed="true">01　历史验证</button><button id="camp" aria-pressed="false">02　校园选岗示例</button></nav>
+<div id="historical">
+<div class="layout">
+<section><div class="row"><h2>在相同候选上重排</h2><small>目标为历史投递</small></div>
+<table><thead><tr><th>模型</th><th>AP</th><th>NDCG@10</th><th>Recall@10</th></tr></thead><tbody id="table"></tbody></table>
+<p class="mini">AP 汇总所有人岗对。后两列先按人计算，再等权平均。历史并列分按同分组的平均收益计入。</p>
+<p class="anno" id="sensitivity"></p></section>
+<section><h2>增加条件后，差异有多大？</h2>
+<p class="mini">点选一行查看 NDCG@10 的配对差。竖虚线为 0，横线为按用户重采样 2,000 次的 95% 区间。</p>
+<div class="forest" id="forest"></div>
+<div id="delta"></div><p id="ci"></p><p class="mini" id="counts"></p>
+<p class="anno">S4 移除了历史职位子类，并重建训练词表。S5 加城市，S7 加学历，S8 两者都加。各组都重新训练逻辑回归。</p>
+</section></div>
+<section class="exhibit"><h2>同一个改动，两个相反的结果</h2>
+<p>每行从左到右为该用户的前十。绿色表示历史上投递过该岗位。这里选取变化较大的匿名案例，不能代表平均效果。</p>
+<div class="cases" id="cases"></div></section>
+</div>
+<div id="campus" hidden>
+<div class="layout">
+<section><h2>同一份虚构简历，三种名次</h2>
+<p>视觉算法、机器人感知　/　深圳　/　本科　/　每周最多 3 天</p>
+<select aria-label="对照岗位" id="picker"></select><h3 id="jobName"></h3>
+<div class="ranks" id="ranks"></div><p id="warnings"></p>
+<table><thead><tr><th>特征</th><th>输入值</th><th>S4 贡献</th><th>S8 贡献</th></tr></thead><tbody id="terms"></tbody></table>
+<p class="mini">原始分由标准化特征乘对应系数再加截距得到。两次训练的文字系数也会变化。工作台的技能和冲突权重另算。</p>
+</section>
+<section><h2>前十名选中了哪些岗位？</h2>
+<p id="pool"></p>
+<table><thead><tr><th>方法</th><th>与 S4 重合</th><th>与工作台重合</th><th>天数冲突</th></tr></thead><tbody id="overlap"></tbody></table>
+<p class="mini">最后一列只计算规则识别到的天数冲突，待人工核实。S4、S8 均不输入每周到岗天数。名次重合度与推荐质量是两个问题。</p>
+<p class="anno" id="coverage"></p>
+<p>切换岗位可查看学历降序和跨方向误排。实际要求请回工作台核对原句。校园诊断使用单独冻结的 3 份档案和 30 个候选，未填入人工分数。</p>
+</section></div></div>
+<footer><span id="version"></span><span>仅本机演示　·　保留历史测试集</span></footer>
+</main>
+<script type="application/json" id="payload">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {validation:v,history:h,demo:d}=JSON.parse($('payload').textContent);
+const f=(n,k=4)=>n.toFixed(k),sig=n=>(n>0?'+':'')+f(n,5);
+function switchTo(campus){
+ $('hist').setAttribute('aria-pressed',!campus);$('camp').setAttribute('aria-pressed',campus);
+ $('historical').hidden=campus;$('campus').hidden=!campus;
+ $('intro').textContent=campus?'固定岗位代表、评估日期和筛选条件，只改变排序方法。这里没有校园投递标签。':
+ '训练集 '+v.training.pairs.toLocaleString()+' 对　/　验证集 '+v.candidates.pairs.toLocaleString()+' 对、'+v.candidates.users+' 人　/　'+v.validation.S4.users+' 人有投递记录，进入排序均值';
+}
+$('hist').onclick=()=>switchTo(false);$('camp').onclick=()=>switchTo(true);switchTo(false);
+$('version').textContent=v.schema+' · '+v.bundle_sha256.slice(0,10)+'　/　岗位观测 '+d.last_seen+'　/　评估日 '+d.as_of;
+function row(parent,values,em=false){
+ const tr=document.createElement('tr');if(em)tr.className='em';
+ for(const value of values){const td=document.createElement('td');td.textContent=value;tr.appendChild(td);}
+ $(parent).appendChild(tr);
+}
+const models={B0:'常数',B2:'原文本',S4:'共享文本',S5:'加城市',S7:'加学历',S8:'加两项',R:'完整关系',ALL:'全部属性',TREE:'树模型'};
+for(const [key,name] of Object.entries(models)){
+ const r=v.validation[key]||h.validation[key];row('table',[key+' '+name,f(r.ap),f(r.ndcg),f(r.recall)],['S4','S8'].includes(key));
+}
+const cut=h.no_conflicting_flags;
+$('sensitivity').textContent='敏感性检查　暂时排除 '+cut.removed.toLocaleString()+' 对行为记录有变化的样本，R 与 B2 的排序差仍为 '+sig(cut.paired.delta)+'。主结果保留原始候选。';
+const pct=n=>100*(n+.02)/.06+'%';
+for(const key of ['S4_vs_B2','S5_vs_S4','S7_vs_S4','S8_vs_S4','S8_vs_B2','R_vs_S8']){
+ const r=v.paired[key], name=key.replace('_vs_',' − '), button=document.createElement('button');
+ button.className='line';button.style.setProperty('--tone',r.low>0?'#066950':r.high<0?'#a15519':'#6d837f');
+ button.innerHTML='<span>'+name+'</span><span class="track"><i class="interval" style="left:'+pct(r.low)+';width:'+((r.high-r.low)*100/.06)+'%"></i><b style="left:'+pct(r.delta)+'"></b></span><span>'+sig(r.delta)+'</span>';
+ button.onclick=()=>{
+  for(const b of document.querySelectorAll('.line'))b.setAttribute('aria-pressed',b===button);
+  $('delta').textContent=name+'　'+sig(r.delta);
+  $('ci').textContent='95% 区间 ['+f(r.low,5)+', '+f(r.high,5)+']。'+(r.low<=0&&r.high>=0?'跨过 0，差异方向仍不确定。':'本次验证区间未跨 0。');
+  $('counts').textContent=r.wins+' 人改善，'+r.losses+' 人下降，'+(r.users-r.wins-r.losses)+' 人持平。探索性比较，未校正多重检验。';
+ };
+ $('forest').appendChild(button);
+}
+$('forest').insertAdjacentHTML('beforeend','<div class="axis"><span></span><div><span>−.02</span><span>0</span><span>.02</span><span>.04</span></div></div>');
+document.querySelectorAll('.line')[3].click();
+for(const e of v.examples){
+ const box=document.createElement('div');box.className='case';
+ box.textContent=e.candidates+' 个候选　·　'+e.positives+' 个投递';
+ for(const k of ['S4','S8']){
+  const dots=e[k].top10_observed.map(x=>'<span class="dot '+(x?'hit':'')+'" title="'+(x?'投递':'未记录投递')+'"></span>').join('');
+  box.insertAdjacentHTML('beforeend','<div><strong>'+k+'</strong>'+dots+'　'+f(e[k].ndcg)+'</div>');
+ }
+ $('cases').appendChild(box);
+}
+const methods={text:'S4 文字',shared:'S8 条件',rule:'工作台',keyword:'关键词',campus:'校园 TF-IDF',blend:'等权名次'};
+const names=['意向 × 标题','经历 × 标题','意向 × 职责','经历 × 职责','城市交集','学历差','低于门槛','学历未知'];
+for(const [k,name] of Object.entries(methods))row('overlap',[name,d.overlap[k].text,d.overlap[k].rule,d.days_conflict10[k]],k==='shared');
+$('pool').textContent='智能模式保留 '+d.candidates.toLocaleString()+' 组。每行均按同一份虚构档案取前十。';
+const cov=v.coverage.campus;
+$('coverage').textContent='词表覆盖诊断　历史训练词表对校园标题与职责片段的覆盖率中位数分别为 '+f(cov.title.median*100,1)+'% 和 '+f(cov.body96.median*100,1)+'%。按各段不同的二元、三元字符片段计。';
+const options=d.moves.sort((a,b)=>a.ranks.text-b.ranks.text);
+for(const [i,r] of options.entries())$('picker').add(new Option(r.ranks.text+' → '+r.ranks.shared+'　'+r.title,i));
+function showJob(){
+ const r=options[$('picker').selectedIndex];$('jobName').textContent=r.title;
+ $('warnings').textContent=r.warnings.join('　')||'规则未发现已知冲突，仍需核对未知条件。';
+ $('ranks').replaceChildren();$('terms').replaceChildren();
+ for(const k of ['text','shared','rule'])$('ranks').insertAdjacentHTML('beforeend','<div>'+methods[k]+'<b>'+r.ranks[k]+'</b></div>');
+ for(const [i,t] of r.shared.terms.entries())row('terms',[names[i],+f(t.value),i<4?f(r.text.terms[i].contribution):'—',f(t.contribution)]);
+ row('terms',['截距','',f(r.text.intercept),f(r.shared.intercept)]);
+ row('terms',['原始分','',f(r.text.logit),f(r.shared.logit)],true);
+}
+$('picker').selectedIndex=Math.max(0,options.findIndex(r=>r.ranks.text<=5&&r.ranks.shared>100));
+$('picker').onchange=showJob;showJob();
+</script></body></html>

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>择岗 · 校园岗位 AI 辅助评价</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f32;--muted:#4d6467;--green:#006856;--light:#e5f3ed;--line:#d5e1dd;--rust:#943c1a}
+body{margin:0;background:#f3f6f3;color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1140px,94%);margin:auto}
+header{background:#113f38;color:white;padding:22px 0 31px}
+.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.actions{justify-content:flex-start}
+.logo{font-weight:bold;font-size:18px}.logo b{margin-right:10px;padding:2px 7px;color:#174839;background:#edf6e9;border-radius:8px}
+.logo span{font-size:14px;font-weight:400;color:#d3e7e1;margin-left:12px}
+header small{color:#e5f5e7}
+h1{font-size:clamp(26px,3.3vw,39px);line-height:1.35;margin:20px 0 8px}
+h2{font-size:21px;margin:0 0 6px}h3{font-size:17px;margin:0 0 5px}
+p{margin:6px 0 10px}header p{color:#deeae6;max-width:850px;margin:0}
+.badge{font-size:13px;padding:3px 10px;border-radius:6px;color:#583e0e;background:#ffe2a1;display:inline-block;font-weight:bold}
+nav{display:flex;gap:8px;padding:17px 0;flex-wrap:wrap}
+button,select{color:var(--ink);font:inherit;cursor:pointer;font-weight:600;background:white;border:1px solid #c3d3ce;border-radius:9px;padding:8px 14px;max-width:100%}
+button:hover,select:hover{border-color:var(--green)}button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #cf7b15;outline-offset:2px}
+.panel,.cards>div{padding:22px 24px;border-radius:16px;background:white;border:1px solid var(--line);margin-bottom:16px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards>div{padding:16px 22px}
+.cards strong{font-size:29px;display:block;line-height:1.5;color:var(--green)}
+small,.sub,.note{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.scroller{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;margin:10px 0}
+th,td{text-align:right;border-bottom:1px solid #e7ece9;padding:11px 12px}
+th:first-child,td:first-child{text-align:left;padding-left:8px}th{color:var(--muted);background:#f4f7f5;font-weight:500;font-size:13px}
+td:first-child{font-weight:600}
+tr:last-child td{border:0}tbody tr:hover{background:#f5f9f8}
+.bar{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-weight:bold;color:var(--green)}
+.track{width:clamp(78px,12vw,165px);height:10px;border-radius:8px;background:#e5eee9;overflow:hidden}
+.track i{display:block;background:#51a892;height:100%;border-radius:8px}
+tr:first-child .track i{background:var(--green)}
+.em{font-weight:bold;color:var(--green)}
+.tip{background:#eaf4ef;color:#204e46;padding:12px 16px;border-radius:10px;margin:12px 0 0}
+.alert{color:var(--rust);background:#fff1e4}
+.tag{padding:2px 9px;border-radius:6px;background:var(--light);color:#125c48;font-size:13px;white-space:nowrap}
+.tag.warn{color:var(--rust);background:#fff0e4}
+.number{font-size:14px;color:#526669;font-family:Consolas,monospace}
+details{border-top:1px solid var(--line);margin-top:14px}
+summary{cursor:pointer;font-weight:600;list-style-position:outside;margin-left:20px;padding:12px 0 4px}
+summary::marker{color:var(--green)}
+details[open]>summary{color:var(--green)}
+.list details{margin-top:0}
+.list summary{padding:14px 0 14px 4px;overflow-wrap:anywhere}
+.list summary span{margin:0 8px 0 0}
+.body{padding:0 10px 16px 24px}
+blockquote{border-left:4px solid #80b6a4;padding:8px 14px;background:#f5f8f7;margin:8px 0;overflow-wrap:anywhere}
+label{display:inline-flex;gap:7px;align-items:center;flex-wrap:wrap}
+.actions{margin:14px 0}
+footer{padding:0 0 30px;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:780px){
+ .cards,.grid{grid-template-columns:1fr;gap:0}.cards>div,.panel{padding:15px;margin-bottom:10px}
+ .cards strong{display:inline-block;margin-left:10px;font-size:21px}.cards small{display:block}
+ th,td{padding:9px 8px}.body{padding-left:4px}.wrap{width:94%}body{font-size:14px}
+ header{padding:12px 0 18px}nav{padding:12px 0}button,select{padding:8px 9px}h2{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="row"><div class="logo"><b>Z</b>择岗<span>校园推荐实验　/　AI 参照 v1</span></div><span class="badge">单个 AI 评阅 · 未经人工确认</span></div>
+<h1>这份岗位，值得优先申请吗？</h1>
+<p>用 3 份虚构学生档案比较 6 种排序，再用另外 60 条岗位检查用工性质。下列结果仅反映算法与 AI 文本判断的一致程度。</p>
+</div></header>
+<main class="wrap">
+<nav aria-label="评价内容">
+<button data-page="ranking" aria-pressed="true">推荐排序</button>
+<button data-page="types" aria-pressed="false">岗位类型</button>
+<button data-page="records" aria-pressed="false">逐条依据</button>
+<button data-page="notes" aria-pressed="false">实验口径</button>
+</nav>
+<section id="ranking"><div id="rankContent"></div></section>
+<section id="types" hidden>
+<div class="panel">
+<h2>岗位本身属于哪种用工性质？</h2>
+<p class="sub">AI 从 60 条原文中判断出 26 条实习、2 条全职，其余 32 条仍需核实。按原抽样方案分开比较。</p>
+<div class="actions" id="groups"></div>
+<div id="typeContent"></div>
+</div>
+<div class="panel">
+<div class="row"><h2>用工性质混淆矩阵</h2><select id="rule" aria-label="选择用工规则"></select></div>
+<div id="matrix"></div>
+</div></section>
+<section id="records" hidden>
+<div class="panel">
+<h2>逐条查看原文依据与判断</h2>
+<p class="sub">这里会显示 AI 答案和模型名次。如需保留人工盲评条件，请勿提前查看具体条目。</p>
+<div class="actions"><label>按任务<select id="pool" aria-label="选择任务"></select></label>
+<label id="sortLabel">按名次<select id="sort"></select></label>
+<label>筛选<select id="filter"></select></label><span id="amount" class="note"></span></div>
+<div id="intro" class="tip"></div>
+<div class="list" id="list"></div>
+</div></section>
+<section id="notes" hidden><div class="panel" id="definitions"></div></section>
+<footer>评估日 2026-12-16　·　AI 评阅日 2026-12-19　·　仅供本机复核，含受限岗位片段，请勿公开发布</footer>
+</main>
+<script id="source" type="application/json">__RESULTS__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), d=JSON.parse($('source').textContent);
+const a=d.match,s=a.sensitivity,m=d.methods,t=d.employment,b=d.rules,probe=d.cohort_probe;
+const people=Object.keys(d.profiles), groups={random:'条件随机',challenge:'难例',dev:'开发样本'};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=x=>x==null?'—':x.toFixed(4),pct=x=>x==null?'—':(100*x).toFixed(1)+'%';
+const sign=x=>(x>0?'+':'')+f(x), join=x=>x.map(n=>n??'—').join(' / ');
+const opts=o=>Object.entries(o).map(([v,title])=>`<option value="${v}">${esc(title)}</option>`).join('');
+function table(cols,rows){
+ const line=(values,tag)=>'<tr>'+values.map(x=>'<'+tag+'>'+x+'</'+tag+'>').join('')+'</tr>';
+ return '<div class="scroller"><table><thead>'+line(cols,'th')+'</thead><tbody>'+rows.map(r=>line(r,'td')).join('')+'</tbody></table></div>';
+}
+function card(title,value,note){return `<div>${title}<strong>${value}</strong><small>${note}</small></div>`}
+function bar(v){return `<div class="bar"><div class="track"><i style="width:${v*100}%"></i></div>${f(v)}</div>`}
+const methods=Object.keys(m).sort((i,j)=>a.overall[j].ndcg5-a.overall[i].ndcg5);
+const demo=probe.changes['R-30'], contrast=probe.changes['R-13'];
+const numeric=Object.entries(demo.overlap).filter(([k])=>/^\d+$/.test(k)).reduce((sum,[,v])=>sum+v,0);
+$('rankContent').innerHTML=`<div class="cards">
+${card('工作台策略 · 平均 NDCG@5',f(a.overall.rule.ndcg5),'三个档案各自排序，按档案等权平均')}
+${card('等权融合 · 前五冲突',a.overall.blend.conflicts5+' / 15','比工作台少一个，二者的冲突岗位不同')}
+${card('AI 给出 2 分',a.rows.filter(x=>x.grade===2).length+' / 30','仅 4 个优先项，边界判断可能影响名次')}
+</div>
+<div class="panel"><h2>六种算法在同一批候选上怎样排序</h2>
+<div class="sub">A 计算机视觉　·　B 嵌入式　·　C 数据分析。每份档案 10 个岗位，NDCG@5 越高，优先项越靠前。</div>
+${table(['排序方法','平均 NDCG@5','A','B','C','首个 2 分名次 A / B / C','前五冲突','前五未知'],methods.map(k=>{
+ const r=a.overall[k];return [m[k],bar(r.ndcg5),...people.map(p=>f(a.profiles[p][k].ndcg5)),join(r.first_high),r.conflicts5+' / 15',r.unknown5+' / 15'];
+}))}
+<div class="tip">历史模型加入城市和学历条件后，平均分提高 ${f(a.overall.shared.ndcg5-a.overall.text.ndcg5)}，前五冲突从 4 个减至 2 个。工作台的平均分仍最高。各方法前五均有 14 个岗位存在未知条件，单看未知数量无法区分排序。</div>
+</div>
+<div class="grid">
+<div class="panel"><h2>判断灵活一点，结论会变吗？</h2>
+<p>10 个有争议的分数各取两个相邻值。枚举 ${s.scenarios.toLocaleString('en-US')} 组后，工作台在 ${s.ranges.blend.below_rule.toLocaleString('en-US')} 组中高于融合，在 ${s.ranges.blend.above_rule} 组中低于融合。</p>
+<p class="sub">这些组合没有概率权重，不能解释为胜率。若把两条仅在详情页列出天数的岗位改作可协商，工作台与融合的前五冲突均为 2 个。</p>
+<details><summary>查看配对差值与出勤假设</summary>
+${table(['排序方法','相对工作台的差值范围','出勤可协商时'],methods.map(k=>[m[k],sign(s.ranges[k].gap_low)+' 至 '+sign(s.ranges[k].gap_high), f(s.negotiable_attendance[k].ndcg5)]))}
+<p class="sub">差值按同一组评分配对。最后一列单独调整出勤假设，显示平均 NDCG@5。</p></details></div>
+<div class="panel"><h2>毕业年份为什么影响推荐？</h2>
+<p>只从经历文本移去“2027 届”，保持岗位、模型与评分不变。历史条件模型从 ${f(a.overall.shared.ndcg5)} 变为 ${f(probe.overall.shared.ndcg5)}，历史文本模型从 ${f(a.overall.text.ndcg5)} 变为 ${f(probe.overall.text.ndcg5)}。</p>
+<p class="sub">这是观察误例后追加的诊断。两个模型变化方向不同，尚不能据此决定删去届别。</p>
+<details><summary>展开两条岗位的相反变化</summary>
+<p>R-30 测试开发岗的经历与正文前 96 字相似度从 ${f(demo.original)} 降到 ${f(demo.masked)}。原点积中，${pct(numeric/demo.original)} 来自纯数字片段，S8 名次从第 1 降到第 ${demo.ranks.shared}。</p>
+<p>R-13 嵌入式开发岗有实际软硬件调试证据，S8 名次也从第 2 降到第 ${contrast.ranks.shared}。值得验证将届别单列为资格条件、将任务描述单独计算相似度的方案。</p>
+</details></div></div>`;
+let group='random';
+const descriptions={
+ random:'从实习来源池中按条件随机抽取。17 条有实习依据，13 条待核实，没有 AI 明确判为全职的样本，因此无法检验全职召回。',
+ challenge:'针对实习经验、全职字样和校招表述各抽 5 条。14 条缺少明确的用工依据，仅 1 条确认全职。标题规则即使只判明 1 条，也能取得很高的一致率。',
+ dev:'15 条用于开发诊断，单列展示。请勿把这批样本加入另外两组计算总体一致率。'
+};
+$('groups').innerHTML=Object.entries(groups).map(([k,label])=>`<button data-group="${k}">${label}　${t.groups[k].title.n} 条</button>`).join('');
+$('rule').innerHTML=opts(b);$('rule').value='context';
+const kinds=['实习','全职','待核实'];
+function matrix(){
+ const k=$('rule').value, r=t.groups[group][k], cells=r.matrix;
+ $('matrix').innerHTML=table(['AI 参照 ↓　规则预测 →',...kinds,'合计'],kinds.map(x=>[x,...kinds.map(y=>x===y?'<span class="em">'+cells[x][y]+'</span>':cells[x][y]),kinds.reduce((n,y)=>n+cells[x][y],0)]))+
+ `<p>${groups[group]}中，${b[k]}对 ${r.decided} 条给出明确类型，其中 ${r.explicit_hits} 条与 AI 一致，${r.unsure_as_definite} 条在证据不足时仍给出了明确判断。</p>
+ <p class="sub">实习类别以 AI 判为实习的全部条目为分母，包含“未注明”。${r.reference_interns?'本组一致 '+r.season_correct+' / '+r.reference_interns+'。':'本组没有此类条目。'}</p>
+ <button id="showType">查看这组的逐条依据　→</button>`;
+ $('showType').onclick=()=>{openPage('records');$('pool').value=group;changePool();};
+}
+function typeView(){
+ document.querySelectorAll('[data-group]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.group===group));
+ $('typeContent').innerHTML=`<p class="tip">${descriptions[group]}</p>`+
+ table(['规则','三类一致','一致率','明确判定覆盖率','明确样本命中','证据不足却给出结论'],Object.keys(b).map(k=>{
+  const r=t.groups[group][k];
+  return [b[k],r.correct+' / '+r.n,pct(r.accuracy),pct(r.coverage),r.explicit_hits+' / '+r.explicit,r.unsure_as_definite+' / '+(r.n-r.explicit)];
+ }))+'<div class="sub">三类一致包含双方同时标为“待核实”。覆盖率衡量规则给出实习或全职的比例。明确样本命中只看 AI 明确判断的岗位。</div>';
+ matrix();
+}
+$('rule').onchange=matrix;
+document.querySelectorAll('[data-group]').forEach(el=>el.onclick=()=>{group=el.dataset.group;typeView()});
+typeView();
+const profileLabels=Object.fromEntries(people.map(k=>[k,k+' · '+d.profiles[k].direction]));
+$('pool').innerHTML=opts({...profileLabels,...Object.fromEntries(Object.keys(groups).map(k=>[k,'岗位类型 · '+groups[k]]))});
+$('sort').innerHTML=opts(m);
+const chip=(text,warn=false)=>`<span class="tag${warn?' warn':''}">${esc(text)}</span>`;
+function evidence(x){return `<blockquote>${esc(x.evidence_text)}</blockquote><p>${esc(x.reason)}</p>`}
+function matchItem(x,method){
+ const model=x.model, v=probe.changes[x.key];
+ const top=Object.entries(v.overlap).sort((a,b)=>b[1]-a[1]).map(([term,val])=>esc('「'+term+'」 '+f(val))).join('　')||'没有重合片段';
+ const cond=[model.minimum?'学历 '+esc(model.minimum):'未提取到学历',model.days?'每周 '+model.days+' 天':'未提取到周天数','工作台分数乘数 '+model.penalty];
+ return `<details><summary><span class="number">#${model.ranks[method]}　${x.key}</span>${chip('AI '+x.grade+' 分',x.grade===0)}
+ ${x.conflict?chip(x.conflict_basis+'冲突',true):''}${x.unknown?chip('有未知项'):''}${esc(x.title)}</summary>
+ <div class="body">${evidence(x)}
+ ${x.alternative_grade==null?'':`<p class="sub">敏感性分析另取 ${x.alternative_grade} 分，主评价保持不变。</p>`}
+ ${x.follow_up?`<p class="tip"><b>可追问</b>　${esc(x.follow_up)}</p>`:''}
+ ${table(Object.values(m),[Object.keys(m).map(k=>'第 '+model.ranks[k]+' 名')])}
+ <p class="sub">程序提取　${cond.join('　·　')}</p>
+ <p class="sub">经历与岗位描述前 96 字相似度为 ${f(v.original)}，移去届别后为 ${f(v.masked)}。S8 名次从 ${model.ranks.shared} 变为 ${v.ranks.shared}。</p>
+ <p class="sub">原相似度的重合片段及点积贡献　${top}</p>
+ </div></details>`;
+}
+const typeText=([nature,season])=>nature==='实习'?nature+' · '+season:nature;
+function typeItem(x){
+ const ref=[x.employment_type,x.internship_type], bad=Object.values(x.predictions).some(p=>typeText(p)!==typeText(ref));
+ return `<details><summary><span class="number">${x.key}</span>${chip('AI '+typeText(ref))}${bad?chip('存在分歧',true):''}${esc(x.title)}</summary>
+ <div class="body">${evidence(x)}
+ ${['degree','days'].map(k=>x[k]?`<p class="sub">${k==='degree'?'学历':'每周天数'} · ${x[k+'_kind']}　${esc(x[k+'_quote'])}</p>`:'').join('')}
+ ${table(Object.values(b),[Object.keys(b).map(k=>typeText(x.predictions[k]))])}
+ </div></details>`;
+}
+function records(){
+ const k=$('pool').value, method=$('sort').value, filter=$('filter').value, p=d.profiles[k];
+ const accept={all:()=>true,conflict:x=>x.conflict,alt:x=>x.alternative_grade!=null,question:x=>x.follow_up,high:x=>x.grade===2,
+  diff:x=>Object.values(x.predictions).some(q=>q[0]!==x.employment_type||q[1]!==x.internship_type),pending:x=>x.employment_type==='待核实'};
+ const rows=p?a.rows.filter(x=>x.profile===k).sort((x,y)=>x.model.ranks[method]-y.model.ranks[method]):t.rows.filter(x=>x.group===k);
+ const selected=rows.filter(accept[filter]);
+ $('intro').textContent=p?`${p.city} · ${p.degree} · 每周最多 ${p.days} 天　${p.resume}`:descriptions[k];
+ $('amount').textContent='展示 '+selected.length+' / '+rows.length+' 条';
+ $('list').innerHTML=selected.map(x=>p?matchItem(x,method):typeItem(x)).join('')||'<p>本组没有符合筛选条件的条目。</p>';
+}
+function changePool(){
+ const match=!!d.profiles[$('pool').value];
+ $('sortLabel').hidden=!match;
+ $('filter').innerHTML=opts(match?{all:'全部',conflict:'硬冲突',alt:'边界判断',question:'可追问',high:'2 分'}:{all:'全部',diff:'规则与 AI 有分歧',pending:'待核实'});
+ records();
+}
+$('pool').onchange=changePool;$('sort').onchange=$('filter').onchange=records;changePool();
+const bullets=list=>'<ul>'+list.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
+$('definitions').innerHTML=`<h2>怎样解读这次结果</h2>
+<p class="tip alert">单个 AI 的文本判断可用于发现误例。结果不能替代学生本人偏好、独立人工标签、企业确认或招聘反馈。人工评价进度与本页分开保存。</p>
+<h3>样本与指标</h3>
+<p>三份虚构档案各使用十条互不重复的候选，按标题方向、邻近方向、正文线索分层抽取。各算法只在相同十条内重排，不能衡量全库召回。0 分为方向明显偏离或硬冲突，1 分为部分相关或关键条件待确认，2 分为核心任务有证据且无已知硬冲突。</p>
+<p>NDCG@5 取前五名的线性分数，按 1/log₂(名次+1) 折扣求和，除以理想顺序的折扣总和。若理想总和为零则不定义。首个 2 分名次在全部十条中查找，缺失时留空。</p>
+<h3>标注来源</h3><p>${esc(d.protocol.annotator)}　·　${esc(d.protocol.rubric)}</p>
+${bullets(d.protocol.process)}${bullets(d.protocol.interpretation)}
+<h3>在主结果计算前记录的分析方法</h3>${bullets(d.protocol.analysis)}
+<h3>事后诊断</h3>
+<p>只从经历文本中移除指定的届别字符串。沿用相同模型、向量器、岗位和 AI 分数，重新计算字符相似度和名次。未在独立样本中验证，未改动产品默认配置。</p>
+<p class="number" style="overflow-wrap:anywhere">AI 参照协议 SHA-256　${esc(d.protocol_sha256)}</p>`;
+function openPage(page){
+ document.querySelectorAll('main>section').forEach(el=>el.hidden=el.id!==page);
+ document.querySelectorAll('[data-page]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.page===page));
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-page]').forEach(el=>el.onclick=()=>openPage(el.dataset.page));
+</script>
+</body></html>

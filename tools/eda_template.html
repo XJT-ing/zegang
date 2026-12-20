@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>人岗匹配研究室 · 探索与验证</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f5f3;--ink:#152e36;--muted:#50676f;--line:#dae4e1;--teal:#057669;--sea:#0c4c4a;--blue:#416292;--clay:#b65329}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1220px;margin:auto;padding:0 30px}
+header,nav,.row,footer,.mark{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding-block:21px;font-weight:650}
+.mark{letter-spacing:.03em}
+.mark svg{width:31px;height:31px}
+small,footer,.note,p{font-size:14px;color:var(--muted);margin:6px 0 12px}
+small{font-size:13px;font-weight:400;margin:0}
+.hero{padding:30px 34px;color:#fff;background:#103b41;border-radius:20px;display:grid;grid-template-columns:1.25fr 1fr;gap:30px;align-items:center}
+.hero p{color:#d5e5e3;margin-bottom:0;max-width:580px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--teal)}
+.hero .kicker{color:#99e3cc}
+h1,h2,h3{margin:0;line-height:1.45}
+h1{font-size:clamp(23px,2.25vw,31px);margin-top:8px}
+h2{font-size:20px} h3{font-size:16px}
+.big{display:flex;align-items:center;justify-content:space-evenly;gap:14px}
+.big b{display:block;font-weight:550;font-size:clamp(23px,3vw,38px);letter-spacing:-.03em;line-height:1.45}
+.big div{color:#d0e7e4;font-size:13px}
+.big div:last-child{color:#9df3cf}
+nav{margin:17px 0 19px;border-bottom:1px solid #ccd8d4;gap:10px}
+button,select{font:inherit;cursor:pointer;color:var(--ink)}
+button{font-weight:600;padding:12px 13px;background:none;border:0;border-bottom:3px solid transparent}
+button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+button:hover{background:#e2efeb}
+select{border:1px solid #c7d9d6;border-radius:9px;background:white;padding:6px 10px;max-width:100%;font-size:14px}
+.grid,.stats{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px;gap:14px;align-items:stretch}
+.box,.stat{border:1px solid var(--line);background:white;border-radius:15px;min-width:0;padding:22px 24px}
+.stat{padding:14px 18px}
+.stat b{display:block;font-size:26px;line-height:1.4;color:var(--sea)}
+.stat span{font-weight:600;font-size:14px}
+.full{grid-column:1/-1}
+.call{border-left:3px solid var(--teal);background:#edf6f2;color:#24524b;padding:12px 15px;margin-top:15px;font-size:14px}
+.warn{border-color:var(--clay);background:#fff4ed;color:#814221}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;margin:10px 0;width:100%;white-space:nowrap;font-size:14px}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #e6edeb}
+th{font-weight:550;color:#48616a;background:#f1f6f4;font-size:13px}
+td:first-child,th:first-child{text-align:left}
+tbody tr:hover{background:#f2f9f6}
+.bar,.ci{display:grid;grid-template-columns:130px 1fr 64px;align-items:center;gap:10px;font-size:14px;margin:10px 0}
+.bar b,.ci b{text-align:right;font-weight:600}
+.track{height:12px;background:#edf2ef;border-radius:4px;position:relative}
+.track i{display:block;height:100%;background:var(--teal);border-radius:4px}
+.ci{grid-template-columns:110px 1fr 64px}
+.ci .track{height:20px;background:linear-gradient(90deg,#f8f5f2 49.7%,#859493 49.7% 50.3%,#eff7f3 50.3%)}
+.ci .track i{height:3px;top:9px;position:absolute}
+.ci em{position:absolute;top:5px;width:11px;height:11px;border:2px solid #fff;box-shadow:0 0 0 1px #153d43;border-radius:100%;background:#153d43;transform:translateX(-50%)}
+details{margin-top:13px}summary{cursor:pointer;color:var(--teal);font-size:14px}
+footer{padding-block:24px;margin:auto;font-size:13px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-left:120px;margin-right:74px}
+svg{display:block;max-width:100%}
+@media(max-width:900px){.grid,.hero{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.big{justify-content:start;gap:22px}.hero{gap:18px}nav{gap:3px}button{padding:8px}}
+@media(max-width:540px){header,main,footer{padding-inline:12px}.hero,.box{padding:17px}.bar,.ci{font-size:12px;grid-template-columns:107px 1fr 52px;gap:5px}.axis{margin-left:112px;margin-right:57px}.stats{gap:9px}.stat{padding:11px}.stat b{font-size:22px}h2{font-size:18px}button{font-size:14px}.grid{gap:12px}.big{gap:13px}.big div{font-size:12px}}
+@media print{body{background:#fff}nav{display:none}.box,.stat{break-inside:avoid}.hero{print-color-adjust:exact}.grid{display:block}.box{margin-bottom:10px}.scroll{overflow:visible}table{white-space:normal;font-size:11px}.track{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0a7164"/><path d="M8 23v-6m8 6V9m8 14V13" stroke="#c0f4da" stroke-width="4" stroke-linecap="round"/></svg>人岗匹配研究室</div><small>大数据分析课程项目　/　02　探索与验证</small></header>
+<main>
+<div class="hero" id="hero"></div>
+<nav id="nav" aria-label="分析主题"></nav>
+<div id="view"></div>
+</main>
+<footer><span>历史智联样本 · 按人留出 · 仅展示聚合统计与匿名误例</span><span>本地离线运行　/　测试集保留</span></footer>
+<script type="application/json" id="data">__REPORT__</script>
+<script>
+const $ = id=>document.getElementById(id)
+const {profile:{train:t,campus:c}, validation:v,stress:s}=JSON.parse($('data').textContent)
+const h=t.cohort,val=v.validation,models=v.experiments.filter(x=>!x.model.startsWith('minus_')),get=k=>models.find(x=>x.model===k)
+const n=x=>Number(x).toLocaleString('zh-CN'),f=(x,d=4)=>Number(x).toFixed(d),pct=x=>x==null?'—':f(x*100,2)+'%',sign=(x,d=4)=>(x>0?'+':'')+f(x,d)
+const ci=a=>`[${f(a.low)}, ${f(a.high)}]`,pp=x=>sign(x*100,2)
+const table=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(a=>`<td>${a}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+const bars=(rows,fmt=f)=>{const max=Math.max(.00001,...rows.map(a=>a[1]))
+return rows.map(([name,x,color])=>`<div class="bar"><span>${name}</span><div class="track"><i style="width:${100*x/max}%;background:${color||'var(--teal)'}"></i></div><b>${fmt(x)}</b></div>`).join('')}
+const chooser=(id,title,items,active)=>`<select id="${id}" aria-label="${title}">${Object.entries(items).map(([k,a])=>`<option value="${k}" ${k===active?'selected':''}>${a}</option>`).join('')}</select>`
+const panel=(title,body,wide='',ctrl='')=>`<section class="box ${wide}"><div class="row"><h2>${title}</h2>${ctrl}</div>${body}</section>`
+const call=(text,w=false)=>`<div class="call ${w?'warn':''}">${text}</div>`
+const stats=(items)=>`<div class="stats">${items.map(([a,b,d])=>`<div class="stat"><span>${a}</span><b>${b}</b><small>${d}</small></div>`).join('')}</div>`
+const detail=(title,body)=>`<details><summary>${title}</summary>${body}</details>`
+const grid=(...a)=>'<div class="grid">'+a.join('')+'</div>'
+const diffChart=(items)=>{
+ const m=Math.ceil(Math.max(...items.flatMap(([,a])=>[Math.abs(a.low),Math.abs(a.high)]))*100)/100
+ const xx=x=>50+50*x/m
+ return items.map(([name,a])=>`<div class="ci" title="${name}　${ci(a)}"><span>${name}</span><div class="track"><i style="left:${xx(a.low)}%;width:${xx(a.high)-xx(a.low)}%;background:${a.low>0?'var(--teal)':'var(--clay)'}"></i><em style="left:${xx(a.delta)}%"></em></div><b>${sign(a.delta)}</b></div>`).join('')+`<div class="axis"><span>−${f(m,2)}</span><span>0</span><span>+${f(m,2)}</span></div>`+detail('查看差值与区间',table(['方案差','均值差','95% 区间','改善人数','下降人数'],items.map(([k,a])=>[k,sign(a.delta),ci(a),a.wins,a.losses])))
+}
+const base=get("B2"),tree=get("TREE"),r=get("R"),comp=v.comparisons
+$('hero').innerHTML=`<div><div class="kicker">投递排序　/　验证集 NDCG@10</div><h1>把岗位条件加入排序，有多大帮助？</h1><p>使用相同的 ${n(val.n)} 对候选。只加入人岗关系，逻辑回归就达到 ${f(r.ndcg)}。树模型的均值略高，两者的差距仍不确定。</p></div><div class="big"><div>文本基线 B2<b>${f(base.ndcg)}</b></div><span aria-hidden="true">→</span><div>35 列 LightGBM<b>${f(tree.ndcg)}</b></div><div>相对变化<b>+${f((tree.ndcg/base.ndcg-1)*100,1)}%</b></div></div>`
+const root=$("view"),name={B0:"常数基线",B1:"标题与职类",B2:"增加正文 96 字",B256:"改用正文 256 字",P:"增加意向偏好",R:"加入人岗条件",ALL:"全部 · 逻辑回归",TREE:"全部 · LightGBM",CONTEXT:"仅两侧属性"}
+const labels={title:"标题与职类",body96:"岗位正文",preference:"偏好",education:"学历差",experience:"工龄差",salary:"薪资关系",profile:"用户属性",posting:"岗位属性"}
+function prPanel(){
+ const cols={B2:'#ae5020',R:'#415d9e',TREE:'#007767'}
+ const ymax=Math.max(.35,Math.ceil(Math.max(...Object.values(v.pr).flat().map(x=>x[1]))*10)/10)
+ const line=(x,y,u,w,color='#dbe5e2',style='')=>`<line x1="${x}" x2="${u}" y1="${y}" y2="${w}" stroke="${color}" ${style}/>`
+ const txt=(x,y,k,color='#50676f',anchor="middle")=>`<text x="${x}" y="${y}" fill="${color}" font-size="13" text-anchor="${anchor}">${k}</text>`
+ const xx=x=>46+424*x,yy=y=>247-y*207/ymax
+ let content=txt(46,19,"精确率",undefined,"start")+txt(470,289,"召回率",undefined,"end")
+ for(let i=0;i<=5;i++){
+   content+=line(xx(i/5),40,xx(i/5),247)+txt(xx(i/5),268,f(i/5,1))
+   content+=line(46,yy(ymax*i/5),470,yy(ymax*i/5))+txt(39,yy(ymax*i/5)+4,f(ymax*i/5,2),undefined,"end")
+ }
+ content+=line(46,yy(val.d/val.n),470,yy(val.d/val.n),'#213f46','stroke-dasharray="4 4"')
+ Object.entries(v.pr).forEach(([k,pts],i)=>{
+   const x=251+80*i
+   content+=line(x,15,x+17,15,cols[k],'stroke-width="3"')+txt(x+22,19,k,cols[k],'start')+`<polyline fill="none" stroke="${cols[k]}" stroke-width="2.1" points="${pts.map(([a,b])=>[f(xx(a),2),f(yy(b),2)].join(',')).join(' ')}"/>`
+ })
+ const names={Jaccard:'二元词项重合',E1:'E1 · 软条件',E1_no_city:'E1 去城市',E1_no_role:'E1 去职类',E2:'E2 · 树模型'}
+ return panel('精确率与召回率如何取舍？',`<svg viewBox="0 0 500 300" role="img" aria-label="B2、R、TREE 三种模型的精确率召回率曲线">${content}</svg><p>虚线是整体投递率 ${pct(val.d/val.n)}。绘图按召回率取样，AP 用全部分数计算。</p>`+detail('查看验证集上最大 F1 的阈值',table(['模型','阈值','精确率','召回率','F1'],Object.entries(v.thresholds).map(([k,a])=>[k,f(a.threshold,6),f(a.precision),f(a.recall),f(a.f1)]))+'<p>在同一验证集选取并展示，存在选择偏差。用于分类诊断，前十排序不设此阈值。</p>'))+
+ panel('与最初计划逐项核对',`<p>E1 在 B2 上增加意向城市、职类命中及缺失、学历差及状态。E2 保持这 10 列不变，换成与 TREE 相同参数的树模型。</p>`+table(['方案','AP','NDCG@10','参考','排序差'],Object.entries(v.plan).map(([k,a])=>[names[k],f(a.ap),f(a.ndcg),a.ref,sign(a.vs_ref.delta)]))+detail('查看五项排序差的区间',diffChart(Object.entries(v.plan).map(([k,a])=>[names[k],a.vs_ref])))+call('二元词项重合使用意向和经历与标题职类的 Jaccard 均值。删除城市或职类时只删显式字段，文本相似度仍可能包含对应线索。'))
+}
+function results(){
+const metric={ndcg:'NDCG@10',recall:'Recall@10',hits:'前十平均命中数',ap:'平均精确率 AP',auc:'ROC AUC'}
+const help={ndcg:'投递过的岗位排得越靠前，得分越高。按有投递的用户等权平均。',recall:'每个人历史投递中，落入推荐前十的比例。先按人计算，再平均。',hits:'每人前十中与历史投递重合的岗位数。候选不足十条时按实有长度。',ap:'对所有人岗对按分数排序，按召回率的增量加权平均精确率。',auc:'随机取一对正负样本，正例得分高于负例的概率，同分各计一半。'}
+const pairs=[['B2 − B1','B2_vs_B1'],['B256 − B2','B256_vs_B2'],['R − B2','R_vs_B2'],['ALL − R','ALL_vs_R'],['TREE − B2','TREE_vs_B2'],['TREE − R','TREE_vs_R']].map(([k,x])=>[k,comp[x]])
+const d=comp.TREE_vs_B2
+root.innerHTML=stats([['验证用户',n(val.users),n(val.d_users)+' 人有投递记录'],['验证投递',n(val.d),pct(val.d/val.n)+' 的候选对'],['平均命中变化','+'+f(tree.hits-base.hits,2),'每人前十名内的历史投递'],['排序改善',d.wins+' 人',`${d.losses} 人下降，${d.users-d.wins-d.losses} 人不变`]])+grid(
+panel('同一批候选，九种对照','<div id="chart"></div><div id="metricNote" class="note"></div>'+detail('展开全部数值',table(['模型','列数','NDCG@10','Recall@10','AP','AUC'],models.map(x=>[x.model,x.n_features,...[x.ndcg,x.recall,x.ap,x.auc].map(a=>f(a))]))),'',chooser("metric","评估指标",metric)),
+panel('增益是否稳定？','<p>点为平均 NDCG@10 差，横线为按用户配对重采样 2,000 次的 95% 区间。橙线跨过零，方向仍有不确定性。</p>'+diffChart(pairs)+call('20 列逻辑回归 R 保留为可解释基线。树模型 TREE 和 R 的区间比较尚不能证明谁更好。多次探索比较未做校正。')),
+prPanel(),
+panel('为什么多加特征，排序反而变差？',`<p>在 R 上增加两侧属性，逻辑回归的 AP 从 ${f(r.ap)} 升到 ${f(get("ALL").ap)}，排序分数从 ${f(r.ndcg)} 变到 ${f(get("ALL").ndcg)}。同一个人的经历长度在所有候选中都一样，它可以调高整组预测，却无法单独改变组内顺序。</p>`+call('分别去掉一组再拟合。下图为完整逻辑回归减去删组模型的排序差。八个区间都含零，相关特征可能相互替代。')+diffChart(Object.entries(v.ablation).map(([k,a])=>[labels[k],a]))),
+panel('是短列表或重复岗位带来的提升吗？','<p>逐步提高候选数门槛，同一行内比较两种模型。各行包含的用户不同。</p>'+table(['至少候选数','有效人数','B2','TREE','排序差'],s.min_candidates.map(x=>[x.min_n,x.users,f(x.text),f(x.tree),sign(x.delta)]))+'<p>按标题与正文的完整字符串查重。下表为投递 AP，最后一行是上一行的子集。</p>'+table(['验证配对','对数','投递率','B2','TREE'],Object.values(s.cold).map((x,i)=>[['已见岗位编号','新编号且文本重复','未见标题正文组合','其中标题也新'][i],n(x.rows),pct(x.rate),f(x.text_ap),f(x.tree_ap)]))+call('新文本上的提升仍在。完全一致查重无法排除换词模板，也没有模拟未来招聘市场。')))
+const update=()=>{const key=$('metric').value;$('chart').innerHTML=bars(models.map(x=>[name[x.model],x[key],x.model==="TREE"?"var(--teal)":x.model==="R"?"var(--blue)":x.model==="B2"?"#a05a31":"#9db6b7"]),key==='hits'?x=>f(x,2):f);$('metricNote').textContent=help[key]+' 条形从零起，最长为当前最大值。'}
+$('metric').onchange=update;update()
+}
+function train(){
+const group={city:"意向城市",first_city:"城市顺序",role:"期望职类",edu:"学历条件",years:"工作年限",pay:"薪资区间",text:"经历与正文相似度",candidate_size:"候选数",joint_intent:"城市与职类"}
+const rate={d_rate:"投递率",q_rate:"投递后认可记录率",joint_rate:"联合正例率"}
+const names={city:"意向城市内 vs 外",role:"职类精确命中 vs 未命中",education:"学历达标 vs 不足",experience:"工龄达到下限 vs 不足",salary:"薪资相交 vs 岗位上限低",text:"经历正文相似度非零 vs 零"}
+root.innerHTML=stats([['训练人岗对',n(h.rows),`${n(h.users)} 人，${n(h.jobs)} 个岗位`],['投递占比',pct(h.d_rate),n(h.delivered)+' 对投递'],['投递后认可记录率',pct(h.q_rate),n(h.joint)+' 对同时投递且获认可'],['每人候选中位数',h.candidate_counts['50%'],`90 分位为 ${h.candidate_counts['90%']}，最多 ${h.candidate_counts.max}`]])+grid(
+panel("哪些条件与投递、认可有关？",`<div id="grp"></div><p>投递率和联合正例率以组内全部配对为分母。认可记录率的分母仅为已投递对。同一人可出现在多个分组。</p>`+call('已有岗位职类时，精确匹配期望职类的投递率稍高，投递后的认可记录率却更低。平台给过什么候选、谁选择投递，都能改变观测到的比例。'),'',`<div class="row">${chooser('group','训练分层',group,'years')}${chooser('rate','观察指标',rate,'q_rate')}</div>`),
+panel('同一个人，遇到不同条件会怎样？','<p>只取两侧都出现过的用户。先分别算每人的两组投递率，再平均差值。每个人的权重相同。</p>'+table(['比较条件','人数','差值 / 百分点','95% 区间'],Object.entries(t.within).map(([k,a])=>[names[k],n(a.users),pp(a.delta),`[${f(a.low*100,2)}, ${f(a.high*100,2)}]`]))+call('学历和薪资差异较大，可作为排序信号。不同条件下的岗位仍可能有别的差异，不能把这些数字解释为干预效果。')),
+panel('这批样本能代表谁？',`<p>按用户当前行业统计，以下为人数最多的五类。</p>`+bars(Object.entries(h.top_industries).slice(0,5).map(([k,a])=>[k.split('/')[0],a]),n)+`<p>${n(h.posting_year['2019'])} 个训练岗位发布于 2019 年。${n(h.single_user_jobs)} 个岗位只与一个训练用户配对，${n(h.duplicates_by_title_body)} 个岗位的标题和正文与其他记录完全相同，按首次出现以外计数。</p>`+call('样本以历史社招为主。独立的实习库只检查文本覆盖和来源偏差，两个库的结果分开看。',true)),
+panel('哪些字段需要特别处理？',table(['检查项','数量','占比'],[['岗位要求年限未填',h.job_nulls.min_years_code,h.jobs],['其他年限编码',h.unmapped_year_codes,h.jobs],['未填最低学历',h.job_nulls.min_edu_level,h.jobs],['岗位缺职类',h.job_nulls.jd_sub_type,h.jobs],['用户缺当前职类',h.user_nulls.current_role,h.users],['用户经历为空',h.user_nulls.experience,h.users],['候选不足十条',h.short_lists,h.users]].map(([k,a,b])=>[k,n(a),pct(a/b)]))+'<p>保留未知状态，避免把未知当成不达标。归一化字符后，使用仅在训练意向、经历及岗位标题与职类上学习的字符词表。</p>'),
+panel('37 个候选特征 · 训练分布',`<p>对照正文 96 与 256 字，两列长正文只参与替换实验。所有输入都在行为结果发生前可构造，历史快照的采集时点仍有不确定性。零值可能代表未命中、真实的零或缺失填充，需结合标记列解释。</p>`+detail('查看每列的范围与零值占比',table(['列名','最小值','均值','最大值','零值比例','取值数'],t.features.map(x=>[x.name,f(x.min),f(x.mean),f(x.max),pct(x.zeros),n(x.unique)])))+detail('查看绝对相关系数大于 0.8 的特征对',table(['特征一','特征二','相关系数'],t.high_correlation.map(([a,b,r])=>[a,b,f(r)]))),'full'))
+const update=()=>{const rows=t.groups[$('group').value],k=$("rate").value;$('grp').innerHTML=bars(rows.map(x=>[x.name,x[k],x.name.includes('未知')?'var(--clay)':'var(--teal)']),pct)+table(['分组','配对','投递','联合正例',rate[k]],rows.map(x=>[x.name,n(x.rows),n(x.delivered),n(x.joint),pct(x[k])]))}
+$('group').onchange=$('rate').onchange=update;update()
+}
+function filters(){
+const rules=['不筛选','城市匹配','职类精确匹配','城市和职类均匹配']
+root.innerHTML=grid(
+panel('如果把偏好设为硬条件，会筛掉什么？',`<p>切换规则，查看同一批验证候选的变化。严格筛选时，未知或没有精确命中也会被删掉。</p><div id="cost"></div>`+table(['策略','剩余配对','保留投递','投递保留率','空列表人数','失去所有正例人数','NDCG@10','Recall@10'],v.hard.map((a,i)=>[rules[i],n(a.kept),n(a.positives),pct(a.retention),a.empty,a.zero_hit_possible,f(a.ndcg),f(a.recall)]))+call('固定 B2 分数，保留筛选前的投递分母与理想排序。筛后为空或失去全部正例都记零。空列表在全部验证用户中计数，失去所有正例只统计原本有投递的人。'),'full',chooser('rule','筛选策略',rules,'3')),
+...v.cases.map((a,i)=>panel(i?'失败例 · 排在前面的投递被挤出':'改善例 · 唯一的投递升至首位',`<p>${a.n} 个岗位，${a.d} 个投递。NDCG@10 从 ${f(a.before)} 变为 ${f(a.after)}。</p>`+table(['第一名岗位','历史投递','学历差','工龄差','经历与正文'],[a.text_first,a.tree_first].map((x,j)=>[j?'TREE':'B2',x.delivered?'有':'无',x.degree_unknown?'未知':x.degree_gap,x.years_unknown?'未知':x.years_gap,f(x.exp_body96)]))+call(i?'出现更多特征后，模型仍会排错。未投递也可能有无法从表内观察到的原因。':'两个第一名都在意向城市内。文本更相似的岗位并未获得投递，表中差异不能单独解释模型决策。',i))),
+panel('界面设计建议','默认按偏好加权，保留跨职类机会。用户明确要求严格筛选时，提前预览剩余岗位数。若列表为空，提供取消单个条件的入口。历史误例来自候选数 30 至 200 的极端变化，不能表示典型用户体验。','full'))
+const update=()=>{const a=v.hard[$('rule').value];$('cost').innerHTML=stats([['保留候选',n(a.kept),`共 ${n(val.n)} 对`],['投递保留率',pct(a.retention),`剩 ${n(a.positives)} / ${n(val.d)}`],['空列表人数',n(a.empty),`共 ${val.users} 人`],['无法命中人数',n(a.zero_hit_possible),`原有投递的 ${val.d_users} 人中`]])}
+$('rule').onchange=update;update()
+}
+
+function feedback(){
+const r=s.robustness,q=v.joint[2]
+root.innerHTML=stats([['验证联合正例',n(val.j),n(val.j_users)+' 人至少有一对'],['投递后认可记录率',pct(val.j/val.d),`仅 ${n(val.d)} 对已投递记录`],['联合目标排序差',sign(q.vs_D.delta),'两阶段乘积相对投递模型'],['相对直接预测',sign(v.product_vs_direct.delta),'区间 '+ci(v.product_vs_direct)]])+grid(
+panel('把求职者与招聘方的反馈分开',`<p>D 预测投递。Q 只在训练集中已投递的记录上学习条件认可。J 直接预测投递且获认可。三种排序都作用于全部验证候选，评价目标相同。</p>`+table(['排序分数','联合 AP','联合 NDCG@10','联合 Recall@10','投递 NDCG@10'],v.joint.map((x,i)=>[['只预测投递 D','直接预测 J','两阶段 D × Q'][i],f(x.ap),f(x.ndcg),f(x.recall),f(x.d_ndcg)]))+call(`相对只预测投递，两阶段的联合排序差区间为 ${ci(q.vs_D)}。与直接预测 J 的差值区间跨零，直接预测的联合 AP 还略高。两种方法都应保留作对照。`),'full'),
+panel('工龄未知，为什么更常出现认可？','<p>训练集中按工龄可比性分组。下图分母为组内已投递记录。</p>'+bars(s.train_year_diagnostics.map((x,i)=>[['岗位未填','其他不可比','工龄可比较'][i],x.rate,i===2?'var(--teal)':'var(--clay)']),pct)+call('可能与招聘渠道、岗位模板或记录方式有关。未知不代表更容易被录取。不得把它当成简历改写的理由。',true)),
+panel('如果去掉工龄信息呢？',`<p>删除工龄及相关状态共 6 列，重新训练三种模型。下图均为 NDCG@10 差值。</p>`+diffChart([['投递 · 删前后¹',r.drop_year_d],['联合 · 删前后¹',r.drop_year_joint],['删后乘积 − D',r.other_feedback_lift],['删后直接 − D',r.other_direct_lift]])+'<p>¹ 前两项按删后减删前计算。删去六列后，两种联合方案相对只预测投递仍有收益。无法将影响归结于某一列。</p>'),
+panel('只在工龄状态相同的岗位里排序',table(['每组内至少 10 个候选','有效用户','用 D 排联合目标','用 D × Q 排联合目标','差值','95% 区间'],s.within_year_joint.map((a,i)=>[i?'工龄不可比较':'工龄可比较',a.users,f(a.d),f(a.product),sign(a.delta),ci(a)]))+'<p>每组单独计算理想排名，至少有一个联合正例才计入。用户可能在两组重复。这项检查与上面的删列重训回答不同问题。</p>'+call('这里观察到的是历史平台中的投递与认可记录。未投递时的认可没有标签，也无法根据这些分数推算真实面试或录用概率。',true),'full'))
+}
+function campus(){
+const b=c.source_bias,a=c.skill_coverage,d=c.type_cues.daily
+root.innerHTML=stats([['实习样本',n(c.internships),n(c.intern_groups)+' 个岗位组'],['涉及企业',n(c.companies),'前两个来源占 '+pct(b.top2_rows/c.internships)],['40 词表覆盖',pct(a.any/c.internships),`${a.any} 条至少匹配一个技能`],['独立合成简历',c.resumes.rows+' 份',`${c.resumes.with_skills} 份命中词表`]])+grid(
+panel('“日常实习”命中多少条？','<p>按“日常实习”相关词规则检查标题和正文。来源集中会放大关键词命中数。</p>'+bars([['标题命中',d.title],['只在正文命中',d.body_only],['同一来源同片段',b.daily_leader_common_30char_block,'var(--clay)'],['排除该来源后',b.remaining_daily_hits]],n)+call(`${d.any} 条命中中，${b.daily_leader_hits} 条来自 ${b.daily_leader}，都有一段相同的 30 字文本。去掉该来源，剩 ${n(b.remaining_rows)} 条中只有 ${b.remaining_daily_hits} 条命中。不可据此推算市场比例。`,true)),
+panel('实习岗位与“有实习经历”要分开',`<p>在实习库里，${c.type_cues.no_intern_word} 条没有直接出现“实习”关键词。在特意选出的 ${c.controls.rows} 条困难对照里，有 ${c.controls.any_intern_word} 条出现关键词。</p>`+table(['方向（可重叠）','岗位','企业','前两来源行数'],c.directions.map(x=>[x.direction,x.rows,x.companies,x.top2_source_rows]))+call('界面应保留原字段、证据句和来源。将岗位性质、要求实习经历和不确定分开，保留人工确认。')),
+panel('技能在要求、描述和简历中的覆盖',`<p>按所选字段排序。每列都按含该技能的记录数统计，同一岗位可命中多列。合成简历与岗位没有真实投递关系。</p><div id="skills"></div>`+detail('查看全部候选扩词',table(['试探词','岗位要求命中','原词表未覆盖'],a.candidate_terms.map(x=>[x.term,x.requirements,x.no_dictionary_hit])))+call(`已有词表命中 ${a.any} 条，其中 ${a.outside_requirements_only} 条只在要求之外出现。额外试查 ${a.candidate_terms.length} 个词，去重后可再覆盖 ${a.probe_union_gain} 条，Excel 单词涉及 ${a.candidate_terms[0].no_dictionary_hit} 条此前未覆盖岗位。扩词效果尚需标注核验。`),'full',chooser('field','按字段排序',{requirements:'岗位要求',rows:'岗位任意字段',title:'标题',description:'岗位描述',resumes:'合成简历'})))
+const update=()=>{const k=$('field').value,sort=[...c.skills].sort((a,b)=>b[k]-a[k]);$('skills').innerHTML=grid('<div>'+bars(sort.slice(0,8).map(x=>[x.skill,x[k]]),n)+'</div>',table(['技能','任意字段','标题','描述','要求','简历'],sort.slice(0,8).map(x=>[x.skill,x.rows,x.title,x.description,x.requirements,x.resumes])))+detail('展开全部 40 个技能',table(['技能','任意字段','岗位组','标题','描述','要求','简历'],sort.map(x=>[x.skill,x.rows,x.groups,x.title,x.description,x.requirements,x.resumes])))}
+$('field').onchange=update;update()
+}
+const tabs=[['对照实验',results],['训练集探索',train],['筛选与误例',filters],['双向反馈',feedback],['实习与技能',campus]]
+$('nav').innerHTML=tabs.map(([k],i)=>`<button type="button" data-idx="${i}">${k}</button>`).join('')
+function show(i){for (const btn of $('nav').children)btn.setAttribute('aria-pressed',+btn.dataset.idx===i);tabs[i][1]()}
+for(const btn of $('nav').children)btn.onclick=()=>show(+btn.dataset.idx)
+show(0)
+
+</script>
+</body>
+</html>

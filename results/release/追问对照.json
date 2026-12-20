@@ -1,0 +1,1136 @@
+{
+  "version": "76003ddc8ae5",
+  "as_of": "2026-12-20",
+  "candidates": 413,
+  "scope": "六个虚构场景，按预设缺口选岗。测试证据传导与撤回，不测录用率或推荐准确率。",
+  "summary": {
+    "team": {
+      "pairs": 12,
+      "up": 0,
+      "unchanged": 12,
+      "down": 0,
+      "deltaEvidence": 0,
+      "meanDeltaScore": 0
+    },
+    "mention": {
+      "pairs": 12,
+      "up": 9,
+      "unchanged": 3,
+      "down": 0,
+      "deltaEvidence": 0,
+      "meanDeltaScore": 2.511
+    },
+    "single": {
+      "pairs": 12,
+      "up": 4,
+      "unchanged": 8,
+      "down": 0,
+      "deltaEvidence": 6,
+      "meanDeltaScore": 3.032
+    },
+    "both": {
+      "pairs": 12,
+      "up": 10,
+      "unchanged": 1,
+      "down": 1,
+      "deltaEvidence": 12,
+      "meanDeltaScore": 6.212
+    },
+    "withdraw": {
+      "pairs": 12,
+      "up": 0,
+      "unchanged": 12,
+      "down": 0,
+      "deltaEvidence": 0,
+      "meanDeltaScore": 0
+    }
+  },
+  "rows": [
+    {
+      "area": "机器人与感知",
+      "skill": "C++",
+      "resume": "我负责用 ROS 2 联调传感器，记录异常时间。",
+      "reply": "我独立用 C++ 实现了时间戳对齐，逐帧检查输出。",
+      "eligible": 19,
+      "ids": [
+        "m7684210352603580723",
+        "m7700899204293871891"
+      ],
+      "jobs": [
+        "自变量机器人 · 全身数采设备研发实习生（机器人遥操作与数据采集方向）",
+        "智元机器人 · 路径规划算法实习生"
+      ],
+      "team": [
+        {
+          "id": "m7684210352603580723",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 1,
+          "rank": 1,
+          "move": 0,
+          "old": 2,
+          "now": 2,
+          "total": 19,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7700899204293871891",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 2,
+          "rank": 2,
+          "move": 0,
+          "old": 2,
+          "now": 2,
+          "total": 8,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "mention": [
+        {
+          "id": "m7684210352603580723",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 1,
+          "rank": 1,
+          "move": 0,
+          "old": 2,
+          "now": 2,
+          "total": 19,
+          "score": 2.31,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7700899204293871891",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 2,
+          "rank": 2,
+          "move": 0,
+          "old": 2,
+          "now": 2,
+          "total": 8,
+          "score": 2.6,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "single": [
+        {
+          "id": "m7684210352603580723",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 1,
+          "rank": 1,
+          "move": 0,
+          "old": 2,
+          "now": 3,
+          "total": 19,
+          "score": 5.02,
+          "added": [
+            "C++"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7700899204293871891",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 2,
+          "rank": 2,
+          "move": 0,
+          "old": 2,
+          "now": 2,
+          "total": 8,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "both": [
+        {
+          "id": "m7684210352603580723",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 1,
+          "rank": 2,
+          "move": -1,
+          "old": 2,
+          "now": 3,
+          "total": 19,
+          "score": 5.02,
+          "added": [
+            "C++"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7700899204293871891",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 2,
+          "rank": 1,
+          "move": 1,
+          "old": 2,
+          "now": 3,
+          "total": 8,
+          "score": 6.51,
+          "added": [
+            "C++"
+          ],
+          "conflict": false
+        }
+      ],
+      "withdraw": [
+        {
+          "id": "m7684210352603580723",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 1,
+          "rank": 1,
+          "move": 0,
+          "old": 2,
+          "now": 2,
+          "total": 19,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7700899204293871891",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 2,
+          "rank": 2,
+          "move": 0,
+          "old": 2,
+          "now": 2,
+          "total": 8,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ]
+    },
+    {
+      "area": "视觉与影像",
+      "skill": "PyTorch",
+      "resume": "我用 OpenCV 实现图像校正。",
+      "reply": "我用 PyTorch 训练了分类器，对比不同采样方案。",
+      "eligible": 7,
+      "ids": [
+        "m9102444216115832322119",
+        "m7611432477484566825"
+      ],
+      "jobs": [
+        "普渡机器人 · 多模态深度学习算法实习生",
+        "智元机器人 · 多模态理解算法实习生"
+      ],
+      "team": [
+        {
+          "id": "m9102444216115832322119",
+          "comparable": true,
+          "beforeTies": 406,
+          "afterTies": 406,
+          "oldRank": 47,
+          "rank": 47,
+          "move": 0,
+          "old": 0,
+          "now": 0,
+          "total": 9,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7611432477484566825",
+          "comparable": true,
+          "beforeTies": 406,
+          "afterTies": 406,
+          "oldRank": 101,
+          "rank": 101,
+          "move": 0,
+          "old": 0,
+          "now": 0,
+          "total": 5,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "mention": [
+        {
+          "id": "m9102444216115832322119",
+          "comparable": true,
+          "beforeTies": 406,
+          "afterTies": 1,
+          "oldRank": 47,
+          "rank": 9,
+          "move": 38,
+          "old": 0,
+          "now": 0,
+          "total": 9,
+          "score": 2.58,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7611432477484566825",
+          "comparable": true,
+          "beforeTies": 406,
+          "afterTies": 1,
+          "oldRank": 101,
+          "rank": 7,
+          "move": 94,
+          "old": 0,
+          "now": 0,
+          "total": 5,
+          "score": 2.97,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "single": [
+        {
+          "id": "m9102444216115832322119",
+          "comparable": true,
+          "beforeTies": 406,
+          "afterTies": 1,
+          "oldRank": 47,
+          "rank": 2,
+          "move": 45,
+          "old": 0,
+          "now": 1,
+          "total": 9,
+          "score": 6.44,
+          "added": [
+            "PyTorch"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7611432477484566825",
+          "comparable": true,
+          "beforeTies": 406,
+          "afterTies": 405,
+          "oldRank": 101,
+          "rank": 101,
+          "move": 0,
+          "old": 0,
+          "now": 0,
+          "total": 5,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "both": [
+        {
+          "id": "m9102444216115832322119",
+          "comparable": true,
+          "beforeTies": 406,
+          "afterTies": 1,
+          "oldRank": 47,
+          "rank": 3,
+          "move": 44,
+          "old": 0,
+          "now": 1,
+          "total": 9,
+          "score": 6.44,
+          "added": [
+            "PyTorch"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7611432477484566825",
+          "comparable": true,
+          "beforeTies": 406,
+          "afterTies": 1,
+          "oldRank": 101,
+          "rank": 1,
+          "move": 100,
+          "old": 0,
+          "now": 1,
+          "total": 5,
+          "score": 7.42,
+          "added": [
+            "PyTorch"
+          ],
+          "conflict": false
+        }
+      ],
+      "withdraw": [
+        {
+          "id": "m9102444216115832322119",
+          "comparable": true,
+          "beforeTies": 406,
+          "afterTies": 406,
+          "oldRank": 47,
+          "rank": 47,
+          "move": 0,
+          "old": 0,
+          "now": 0,
+          "total": 9,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7611432477484566825",
+          "comparable": true,
+          "beforeTies": 406,
+          "afterTies": 406,
+          "oldRank": 101,
+          "rank": 101,
+          "move": 0,
+          "old": 0,
+          "now": 0,
+          "total": 5,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ]
+    },
+    {
+      "area": "硬件与嵌入式",
+      "skill": "示波器",
+      "resume": "我负责绘制原理图。",
+      "reply": "我用示波器排查了电源纹波，并在更换滤波电容后复测。",
+      "eligible": 6,
+      "ids": [
+        "m7667840662763456819",
+        "m7706747459708864818"
+      ],
+      "jobs": [
+        "小鹏集团 · 机器人硬件研发实习生",
+        "智元机器人 · 硬件实习生"
+      ],
+      "team": [
+        {
+          "id": "m7667840662763456819",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 5,
+          "rank": 5,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 14,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7706747459708864818",
+          "comparable": true,
+          "beforeTies": 2,
+          "afterTies": 2,
+          "oldRank": 8,
+          "rank": 8,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 9,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "mention": [
+        {
+          "id": "m7667840662763456819",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 5,
+          "rank": 1,
+          "move": 4,
+          "old": 1,
+          "now": 1,
+          "total": 14,
+          "score": 2.38,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7706747459708864818",
+          "comparable": true,
+          "beforeTies": 2,
+          "afterTies": 1,
+          "oldRank": 8,
+          "rank": 2,
+          "move": 6,
+          "old": 1,
+          "now": 1,
+          "total": 9,
+          "score": 2.71,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "single": [
+        {
+          "id": "m7667840662763456819",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 5,
+          "rank": 1,
+          "move": 4,
+          "old": 1,
+          "now": 2,
+          "total": 14,
+          "score": 5.94,
+          "added": [
+            "示波器"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7706747459708864818",
+          "comparable": true,
+          "beforeTies": 2,
+          "afterTies": 2,
+          "oldRank": 8,
+          "rank": 8,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 9,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "both": [
+        {
+          "id": "m7667840662763456819",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 5,
+          "rank": 1,
+          "move": 4,
+          "old": 1,
+          "now": 2,
+          "total": 14,
+          "score": 5.94,
+          "added": [
+            "示波器"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7706747459708864818",
+          "comparable": true,
+          "beforeTies": 2,
+          "afterTies": 1,
+          "oldRank": 8,
+          "rank": 2,
+          "move": 6,
+          "old": 1,
+          "now": 2,
+          "total": 9,
+          "score": 6.78,
+          "added": [
+            "示波器"
+          ],
+          "conflict": false
+        }
+      ],
+      "withdraw": [
+        {
+          "id": "m7667840662763456819",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 5,
+          "rank": 5,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 14,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7706747459708864818",
+          "comparable": true,
+          "beforeTies": 2,
+          "afterTies": 2,
+          "oldRank": 8,
+          "rank": 8,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 9,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ]
+    },
+    {
+      "area": "数据分析",
+      "skill": "SQL",
+      "resume": "我负责用 Python 清洗门店订单。",
+      "reply": "我用 SQL 实现订单去重，抽查重复订单。",
+      "eligible": 8,
+      "ids": [
+        "m7680510102269724938",
+        "m7717679101377857845"
+      ],
+      "jobs": [
+        "影石创新 · VOC数据分析实习生",
+        "字节跳动 · AI数据科学实习生 - 国际支付"
+      ],
+      "team": [
+        {
+          "id": "m7680510102269724938",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 51,
+          "rank": 51,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 15,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7717679101377857845",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 63,
+          "rank": 63,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 15,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "mention": [
+        {
+          "id": "m7680510102269724938",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 51,
+          "rank": 1,
+          "move": 50,
+          "old": 1,
+          "now": 1,
+          "total": 15,
+          "score": 2.42,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7717679101377857845",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 63,
+          "rank": 2,
+          "move": 61,
+          "old": 1,
+          "now": 1,
+          "total": 15,
+          "score": 2.36,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "single": [
+        {
+          "id": "m7680510102269724938",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 51,
+          "rank": 1,
+          "move": 50,
+          "old": 1,
+          "now": 2,
+          "total": 15,
+          "score": 6.04,
+          "added": [
+            "SQL"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7717679101377857845",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 63,
+          "rank": 63,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 15,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "both": [
+        {
+          "id": "m7680510102269724938",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 51,
+          "rank": 1,
+          "move": 50,
+          "old": 1,
+          "now": 2,
+          "total": 15,
+          "score": 6.04,
+          "added": [
+            "SQL"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7717679101377857845",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 63,
+          "rank": 2,
+          "move": 61,
+          "old": 1,
+          "now": 2,
+          "total": 15,
+          "score": 5.9,
+          "added": [
+            "SQL"
+          ],
+          "conflict": false
+        }
+      ],
+      "withdraw": [
+        {
+          "id": "m7680510102269724938",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 51,
+          "rank": 51,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 15,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7717679101377857845",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 63,
+          "rank": 63,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 15,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ]
+    },
+    {
+      "area": "软件与测试",
+      "skill": "测试用例",
+      "resume": "我负责整理版本缺陷和测试报告。",
+      "reply": "我独立编写测试用例，覆盖空输入和超时两种情况。",
+      "eligible": 6,
+      "ids": [
+        "m6898224050360912135",
+        "m7665265896428865798"
+      ],
+      "jobs": [
+        "创梦天地 · 游戏测试实习生",
+        "中科创达 · 测试实习生【有转正机会】"
+      ],
+      "team": [
+        {
+          "id": "m6898224050360912135",
+          "comparable": true,
+          "beforeTies": 2,
+          "afterTies": 2,
+          "oldRank": 1,
+          "rank": 1,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 2,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7665265896428865798",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 5,
+          "rank": 5,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 5,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "mention": [
+        {
+          "id": "m6898224050360912135",
+          "comparable": true,
+          "beforeTies": 2,
+          "afterTies": 1,
+          "oldRank": 1,
+          "rank": 1,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 2,
+          "score": 3.3,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7665265896428865798",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 5,
+          "rank": 3,
+          "move": 2,
+          "old": 1,
+          "now": 1,
+          "total": 5,
+          "score": 2.28,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "single": [
+        {
+          "id": "m6898224050360912135",
+          "comparable": true,
+          "beforeTies": 2,
+          "afterTies": 1,
+          "oldRank": 1,
+          "rank": 1,
+          "move": 0,
+          "old": 1,
+          "now": 2,
+          "total": 2,
+          "score": 8.25,
+          "added": [
+            "测试用例"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7665265896428865798",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 5,
+          "rank": 5,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 5,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "both": [
+        {
+          "id": "m6898224050360912135",
+          "comparable": true,
+          "beforeTies": 2,
+          "afterTies": 1,
+          "oldRank": 1,
+          "rank": 1,
+          "move": 0,
+          "old": 1,
+          "now": 2,
+          "total": 2,
+          "score": 8.25,
+          "added": [
+            "测试用例"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7665265896428865798",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 5,
+          "rank": 2,
+          "move": 3,
+          "old": 1,
+          "now": 2,
+          "total": 5,
+          "score": 5.7,
+          "added": [
+            "测试用例"
+          ],
+          "conflict": false
+        }
+      ],
+      "withdraw": [
+        {
+          "id": "m6898224050360912135",
+          "comparable": true,
+          "beforeTies": 2,
+          "afterTies": 2,
+          "oldRank": 1,
+          "rank": 1,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 2,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7665265896428865798",
+          "comparable": true,
+          "beforeTies": 1,
+          "afterTies": 1,
+          "oldRank": 5,
+          "rank": 5,
+          "move": 0,
+          "old": 1,
+          "now": 1,
+          "total": 5,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ]
+    },
+    {
+      "area": "产品与运营",
+      "skill": "用户反馈",
+      "resume": "我负责整理运营周报。",
+      "reply": "我负责整理用户反馈，对照工单核实分类。",
+      "eligible": 21,
+      "ids": [
+        "m9110156363718784762375",
+        "m7599969195775232282"
+      ],
+      "jobs": [
+        "绿米联创 · AI产品经理（实习生）",
+        "安克创新 · 电商实习生（Charging）"
+      ],
+      "team": [
+        {
+          "id": "m9110156363718784762375",
+          "comparable": true,
+          "beforeTies": 413,
+          "afterTies": 413,
+          "oldRank": 27,
+          "rank": 27,
+          "move": 0,
+          "old": 0,
+          "now": 0,
+          "total": 10,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7599969195775232282",
+          "comparable": true,
+          "beforeTies": 413,
+          "afterTies": 413,
+          "oldRank": 92,
+          "rank": 92,
+          "move": 0,
+          "old": 0,
+          "now": 0,
+          "total": 15,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "mention": [
+        {
+          "id": "m9110156363718784762375",
+          "comparable": true,
+          "beforeTies": 413,
+          "afterTies": 1,
+          "oldRank": 27,
+          "rank": 2,
+          "move": 25,
+          "old": 0,
+          "now": 0,
+          "total": 10,
+          "score": 1.88,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7599969195775232282",
+          "comparable": true,
+          "beforeTies": 413,
+          "afterTies": 1,
+          "oldRank": 92,
+          "rank": 1,
+          "move": 91,
+          "old": 0,
+          "now": 0,
+          "total": 15,
+          "score": 2.34,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "single": [
+        {
+          "id": "m9110156363718784762375",
+          "comparable": true,
+          "beforeTies": 413,
+          "afterTies": 1,
+          "oldRank": 27,
+          "rank": 1,
+          "move": 26,
+          "old": 0,
+          "now": 1,
+          "total": 10,
+          "score": 4.69,
+          "added": [
+            "用户反馈"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7599969195775232282",
+          "comparable": true,
+          "beforeTies": 413,
+          "afterTies": 412,
+          "oldRank": 92,
+          "rank": 92,
+          "move": 0,
+          "old": 0,
+          "now": 0,
+          "total": 15,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ],
+      "both": [
+        {
+          "id": "m9110156363718784762375",
+          "comparable": true,
+          "beforeTies": 413,
+          "afterTies": 1,
+          "oldRank": 27,
+          "rank": 2,
+          "move": 25,
+          "old": 0,
+          "now": 1,
+          "total": 10,
+          "score": 4.69,
+          "added": [
+            "用户反馈"
+          ],
+          "conflict": false
+        },
+        {
+          "id": "m7599969195775232282",
+          "comparable": true,
+          "beforeTies": 413,
+          "afterTies": 1,
+          "oldRank": 92,
+          "rank": 1,
+          "move": 91,
+          "old": 0,
+          "now": 1,
+          "total": 15,
+          "score": 5.86,
+          "added": [
+            "用户反馈"
+          ],
+          "conflict": false
+        }
+      ],
+      "withdraw": [
+        {
+          "id": "m9110156363718784762375",
+          "comparable": true,
+          "beforeTies": 413,
+          "afterTies": 413,
+          "oldRank": 27,
+          "rank": 27,
+          "move": 0,
+          "old": 0,
+          "now": 0,
+          "total": 10,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        },
+        {
+          "id": "m7599969195775232282",
+          "comparable": true,
+          "beforeTies": 413,
+          "afterTies": 413,
+          "oldRank": 92,
+          "rank": 92,
+          "move": 0,
+          "old": 0,
+          "now": 0,
+          "total": 15,
+          "score": 0,
+          "added": [],
+          "conflict": false
+        }
+      ]
+    }
+  ]
+}

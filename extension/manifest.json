@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "求职工作台 · 岗位夹",
+  "version": "1.0.0",
+  "description": "手动读取当前页的岗位，核对后复制或下载给本地求职工作台。",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "打开岗位夹",
+    "default_popup": "popup.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; frame-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+  }
+}
