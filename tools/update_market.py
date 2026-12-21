@@ -78,17 +78,26 @@ def refresh(check=False):
         return
     listings, verified = folder/"listings", folder/"verified"
     before = read_snapshot() if CURRENT.exists() else {}
+    print("本次只更新本机。联网核验可能需要几十分钟，请保持窗口打开，等待最后的生成提示。", flush=True)
+    print("[1/4] 读取企业招聘列表", flush=True)
     collect(listings, SOURCES.keys())
+    print("[2/4] 核验岗位详情", flush=True)
     enhance([listings], verified, maximum=370)
     boards = folder / "boards"
+    print("[3/4] 核验其他企业的实习岗位", flush=True)
     collect_boards(boards)
+    print("[4/4] 合并去重、处理撤回与过期、生成网页", flush=True)
     packets = [json.loads(file.read_text("utf8")) for d in (verified, boards) for file in sorted(d.glob("*.json"))]
     after = compose(packets, before, datetime.now(CHINA).date())
     if sum(bool(p["rows"]) for p in packets)<3 or after["stats"]["received"] < 30:
         raise RuntimeError("未获得足够的来源，上一版本保留。请检查官网布局或连接。")
     save(after)
-    print(after["stats"])
+    stats = after["stats"]
+    print(f"本轮新增 {stats['added']}，重新核验 {stats['refreshed']}，沿用有效记录 {stats['kept']}，"
+          f"过期 {stats['expired']}，撤回 {stats['withdrawn']}。", flush=True)
     package()
+    print("本机更新完成。请按任意键关闭窗口，保存草稿后重新打开择岗.html。"
+          "如需同步线上网站，请另行运行“发布岗位更新.cmd”。二维码保持不变。", flush=True)
 
 
 if __name__ == "__main__":

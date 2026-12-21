@@ -118,15 +118,17 @@ def fetch(call, company, maximum):
 
 def collect_boards(folder, names=BOARDS, maximum=7):
     folder.mkdir(exist_ok=False)
+    names = list(names)
     with browser(folder) as call:
-        for name in names:
+        for i, name in enumerate(names, 1):
+            print(f"  补充企业 {i}/{len(names)} · {name}，正在核验…", flush=True)
             try:
                 packet = fetch(call, name, maximum)
             except (RuntimeError, TimeoutError, OSError, ValueError) as exc:
-                print(name, type(exc).__name__,flush=True)
+                print(f"  暂未取得 {name} 的结果，继续下一家。", type(exc).__name__, flush=True)
                 continue
             (folder/(name+".json")).write_text(json.dumps(packet,ensure_ascii=False),"utf8")
-            print(name,packet["checked"],len(packet['rows']),packet["errors"],flush=True)
+            print(f"  已检查 {packet['checked']} 条，找到 {len(packet['rows'])} 条。", *packet["errors"], flush=True)
             time.sleep(1.5)
 
 

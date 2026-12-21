@@ -63,9 +63,16 @@ def enhance(paths, dest, maximum):
     for co,p in packets.items():
         write(co)
         rows.extend(p["rows"])
+    selected = sorted(rows, key=priority)[:maximum]
+    print(f"  列表共 {len(rows)} 条，本轮逐条核验 {len(selected)} 条。每条需要等待网页加载，请勿重复启动。", flush=True)
+    if not selected:
+        return
+    labels = {"confirmed": "详情已核对", "unverified": "暂未核实详情",
+              "closed": "原站已关闭", "blocked": "访问受限，跳过该来源"}
     policy = {}
+    confirmed = skipped = 0
     with browser(dest) as call:
-        for i,row in enumerate(sorted(rows,key=priority)[:maximum]):
+        for i,row in enumerate(selected, 1):
             co = row["company"]
             if not public_url(co,row["url"]):
                 raise ValueError("原站不符")
@@ -75,6 +82,8 @@ def enhance(paths, dest, maximum):
                 except OSError:
                     policy[co] = False
             if not policy[co]:
+                skipped += 1
+                print(f"  详情 {i}/{len(selected)} · {co} · 来源访问受限，已跳过", flush=True)
                 continue
             try:
                 state = verify(call, row)
@@ -86,8 +95,10 @@ def enhance(paths, dest, maximum):
                 packets[co]["rows"].remove(row)
                 packets[co].setdefault("closed",[]).append("m"+row["url"].split("/")[-2])
             write(co)
-            print(i+1,co,state,flush=True)
+            confirmed += int(state == "confirmed")
+            print(f"  详情 {i}/{len(selected)} · {co} · {labels[state]}", flush=True)
             time.sleep(2.2)
+    print(f"  详情核对完成，确认 {confirmed} 条，跳过 {skipped} 条。", flush=True)
 
 
 if __name__ == "__main__":

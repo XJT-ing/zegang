@@ -208,8 +208,10 @@ def extract_row(company, url, content):
 
 def collect(dest, names):
     dest.mkdir(exist_ok=False)
+    names = list(names)
     with browser(dest) as call:
-        for company in names:
+        for i, company in enumerate(names, 1):
+            print(f"  企业 {i}/{len(names)} · {company}，正在读取岗位列表…", flush=True)
             rows, errors, pages, total = {}, [], 0, None
             try:
                 if not allowed(search_page(company, 1)):
@@ -236,7 +238,7 @@ def collect(dest, names):
             packet = dict(company=company, observed=observed, pages=pages, total=total,
                           errors=errors, rows=list(rows.values()))
             (dest / (company + ".json")).write_text(json.dumps(packet, ensure_ascii=False), "utf8")
-            print(company, pages, total, len(rows), errors, flush=True)
+            print(f"  读取 {pages} 页，找到 {len(rows)} 条深圳实习线索。", *errors, flush=True)
             time.sleep(1.5)
 
 

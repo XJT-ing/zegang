@@ -4,6 +4,16 @@ const path=require('node:path');
 const {runtime}=require('../tools/study_contributions.cjs');
 const {metrics}=require('../tools/study_matching.cjs');
 const ctx=runtime(path.join(__dirname,'../择岗.html')),feed=ctx.DEMO_FEED;
+test('fixed research data stays independent of the live job list',()=>{
+  const file=path.join(__dirname,'../择岗.html');
+  const fixed=runtime(file,true).DEMO_FEED;
+  assert.equal(fixed.version,'76003ddc8ae5');
+  assert.equal(fixed.jobs.length,413);
+  assert.equal(fixed.model.rows.length,fixed.jobs.length);
+  fixed.jobs.pop();
+  assert.equal(runtime(file,true).DEMO_FEED.jobs.length,413);
+  assert.equal(runtime(file).DEMO_FEED.jobs.length,feed.jobs.length);
+});
 const cv='专业技能\nExcel、SQL、OpenCV、PyTorch、Python\n项目经历\n订单检查\n• 我使用 SQL 清洗订单，复查重复记录。\n机器人感知\n• 我用 OpenCV 做图像处理，模型由队友用 CUDA 训练。\n• 我没用过 Linux，但我负责用 Python 标定相机。';
 async function rank(resume,overrides={}){
   const body={resume,preferences:{source:'market',mode:'smart',...overrides},imported:[]};

@@ -37,8 +37,8 @@ function metrics(jobs,relevant,k=5){
  const ideal=Array.from({length:Math.min(positives,k)},(_,i)=>discount(i)).reduce((s,v)=>s+v,0);
  return {ndcg:round(dcg/ideal),precision:round(hits/k),employers:new Set(jobs.slice(0,k).map(j=>j.company)).size};
 }
-async function evaluate(file,variants=methods,excluded=[]){
- const ctx=runtime(file),feed=ctx.DEMO_FEED,rows=[];
+async function evaluate(file,variants=methods,excluded=[],frozen=false){
+ const ctx=runtime(file,frozen),feed=ctx.DEMO_FEED,rows=[];
  const frequencies=new Map();
  for(const j of feed.jobs)frequencies.set(j.company,(frequencies.get(j.company)||0)+1);
  const largest=[...frequencies].sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -80,13 +80,13 @@ async function evaluate(file,variants=methods,excluded=[]){
  if(!excluded.length){
    const old=JSON.parse(fs.readFileSync(path.join(__dirname,'../results/release/追问对照.json'),'utf8'));
    if(old.version===feed.version){
-     const fixed=await study(file,'demand',old.rows);
+     const fixed=await study(file,'demand',old.rows,frozen);
      report.followUp={ids:fixed.rows.map(r=>r.ids),baseline:old.summary,current:fixed.summary};
    }
    report.largest=largest;
    report.withoutLargest=[];
    for(const [name] of largest){
-     const removed=await evaluate(file,variants,[name]);
+     const removed=await evaluate(file,variants,[name],frozen);
      report.withoutLargest.push({name,candidates:removed.pool,available:removed.rows.filter(r=>r.positives).length,summary:removed.summary.clean});
    }
  }
@@ -95,7 +95,9 @@ async function evaluate(file,variants=methods,excluded=[]){
 module.exports={metrics,evaluate};
 if(require.main===module){
  const root=path.join(__dirname,'..');
- evaluate(path.join(root,'择岗.html'),process.argv.includes('--baseline')?['baseline']:methods).then(report=>{
+ const verify=process.argv.includes('--verify');
+ if(verify&&process.argv.includes('--write'))throw Error('复核时不能覆盖保存的实验结果');
+ evaluate(path.join(root,'择岗.html'),process.argv.includes('--baseline')?['baseline']:methods,[],verify).then(report=>{
    const output=path.join(root,'results/release/岗位匹配对照.json');
    console.log(report.version,report.pool,report.summary);
    console.log(report.withoutLargest.map(r=>[r.name,r.candidates,r.available,...Object.values(r.summary).map(v=>v.ndcg)]));

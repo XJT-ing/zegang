@@ -1,5 +1,6 @@
-"""Build a standalone descriptive report from the current market and the paired replay."""
+"""Rebuild the fixed 2026-12-20 descriptive report without mixing in later market updates."""
 from collections import Counter
+import gzip
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -44,9 +45,11 @@ def field_check(doc):
 
 def make():
     old=json.loads(PREVIOUS.read_text('utf8'))["jobs"]
-    doc=json.loads((ROOT/"Dataset/market/current.json").read_text("utf8"))
+    with gzip.open(DEST/"market-76003ddc8ae5.json.gz","rt",encoding="utf8") as source:
+        doc=json.load(source)
     data=json.loads((DEST/"追问对照.json").read_text("utf8"))
-    assert doc["version"]==data["version"]
+    if doc["version"]!=data["version"]:
+        raise ValueError("市场样本与追问实验的版本不同，未写入报告。")
     jobs=doc["jobs"]
     rows=[]
     for name,items in [('全部方向',jobs)]+[(key,[j for j in jobs if j["category"]==key])

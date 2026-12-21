@@ -4,6 +4,8 @@
 
 择岗帮助学生判断哪些实习值得申请、哪些项目最能说明自己的贡献，以及应该为每个岗位补充什么。项目源自深圳大学《大数据分析》个人课程设计。
 
+**如何看岗位数量**　首页显示当前仍在核验期内的岗位，更新日期见“岗位库”。企业列表、详情核验、增量合并与网页打包由维护端完成。新一批会加入新增岗位、更新原有信息、保留尚在有效期内的旧记录，并移除已撤回或过期的记录。换批后，网页和下载的离线文件可能显示不同数量。实验页固定使用 2026-12-20 的 413 个岗位。
+
 <p align="center"><a href="https://xjt-ing.github.io/zegang/"><img src="docs/qr.png" width="188" alt="扫码打开择岗"></a><br>手机扫码或电脑打开同一网址</p>
 
 ## 怎么用
@@ -66,7 +68,16 @@ node tools/study_matching.cjs --verify
 
 网页构建直接校验并内嵌已固定版本的 PDF 组件。升级组件时按 [打包脚本](tools/pack_pdfjs.py) 中的版本和命令重新打包，复核来源、授权声明和 `tools/build_demo.py` 中的摘要后重新测试。GitHub 语言统计排除构建产物和第三方依赖，保留手写界面、算法与测试代码。
 
-实验核验使用与[原公式记录](results/release/追问对照.json)和[排序对照](results/release/岗位匹配对照.json)同版本的快照。更新后可运行 `node tools/study_matching.cjs` 查看新结果。
+两条 `--verify` 命令用当前排序代码和[固定实验输入](results/release/market-76003ddc8ae5.json.gz)复算，分别核对[原公式记录](results/release/追问对照.json)和[排序对照](results/release/岗位匹配对照.json)。压缩文件只包含从已发布网页提取的公开岗位摘要、词典及有限的模型投影。对当前网页运行相同脚本时去掉 `--verify`，结果只在终端显示。不同快照的名次和分数不可直接横比。
+
+## 如何读源码
+
+| 想了解什么 | 从哪里开始 |
+| --- | --- |
+| 招聘数据怎样变成可用样本 | [清洗总入口](tools/prepare_data.py) 组织历史三表和校园库。[特征工程](tools/eda_features.py) 处理文本与人岗关系，[评价](tools/eda_evaluate.py) 用验证集比较分类与排序。 |
+| 如何迁移历史模型 | [共享模型](tools/train_transfer.py) 训练校园场景可获得的特征组合。[投影](tools/diagnosis_model.py) 将有限的经历相关贡献放到网页。 |
+| 个人经历为何影响名次 | [条件与候选](workbench/browser.js) → [个人行动证据与追问](workbench/evidence.js) → [版本及排名变化](workbench/flow.js) → [Word 导出](workbench/documents.js)。 |
+| 怎样更新和发布 | [维护端更新](tools/update_market.py) 将列表、详情、补充企业和构建分成四步。[打包](tools/build_portable.py) 同时生成根目录离线页和 Pages 入口。[维护端发布](tools/publish_pages.py) 另行核验和推送。公开下载者可以直接用网页，完整更新依赖维护端的数据和模型。 |
 
 | 路径 | 内容 |
 | --- | --- |
@@ -76,6 +87,7 @@ node tools/study_matching.cjs --verify
 | [tools](tools/) | 清洗、EDA、训练与迁移、岗位更新、发布及复现实验脚本 |
 | [extension](extension/) | 用户主动选择岗位内容的浏览器扩展原型 |
 | [tests](tests/) | 数据处理、前端流程和发布检查 |
+| [results/release](results/release/) | 已发布的实验输入、结果、方法说明和界面截图 |
 
 仓库提供程序源码、公开岗位摘要、前端推理所需的有限投影参数及部分实验结果。完整训练、历史数据分析、本机研究工作台与其余依赖数据的测试需要另行准备有权使用的数据和模型。个人简历、录屏、原始招聘行为表、完整训练模型和个人评价记录不在仓库内。企业岗位内容与第三方资料的权利归相应权利人所有。
 

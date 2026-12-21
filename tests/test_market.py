@@ -1,5 +1,10 @@
 """Local unit and data-quality regressions. No online calls."""
 from datetime import date
+from contextlib import nullcontext, redirect_stdout
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import json
 import shutil
 import subprocess
@@ -22,6 +27,26 @@ def batch(day="2026-12-20",suffix="1"):
 
 
 class Market(unittest.TestCase):
+    def test_detail_progress_counts_actual_selection_and_skips(self):
+        from tools import market_details
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            packet = batch()
+            packet["rows"].extend(batch(suffix=s)["rows"][0] for s in ("2", "3", "4"))
+            (root/"list.json").write_text(json.dumps(packet), encoding="utf8")
+            log = StringIO()
+            with (patch.object(market_details, "browser", return_value=nullcontext(None)),
+                  patch.object(market_details, "CURRENT", root/"missing.json"),
+                  patch.object(market_details, "allowed", return_value=True),
+                  patch.object(market_details, "verify", side_effect=["unverified", "blocked"]) as fetch,
+                  patch.object(market_details.time, "sleep"), redirect_stdout(log)):
+                market_details.enhance([root], root/"verified", maximum=3)
+            self.assertEqual(fetch.call_count, 2)
+            self.assertIn("详情 1/3", log.getvalue())
+            self.assertIn("暂未核实详情", log.getvalue())
+            self.assertIn("详情 3/3", log.getvalue())
+            self.assertIn("跳过 1 条", log.getvalue())
+
     @unittest.skipUnless(shutil.which("node"), "需要 Node.js 核对浏览器推理")
     def test_browser_projection_matches_s4(self):
         """Use the actual serialized JS bundle, without the diagnostic rules or stated intent."""

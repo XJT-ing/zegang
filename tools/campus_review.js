@@ -81,7 +81,7 @@ function status(){
  $('sync').textContent=!ready?'载入中':error?'保存异常':practice?'练习不计入进度':!connected?(dirty.size?'尚未下载进度':'离线副本'):saving||dirty.size?'保存中…':'已保存到本机';
  $('warning').hidden=!error&&(connected||!!practice);
  $('warning').innerHTML=error?esc(error)+' <button id="retry">重试保存</button>':
-  '这是离线副本，关闭前请下载进度。双击根目录“打开人工评价.cmd”可自动保存到项目。';
+  '这是离线副本，关闭前请下载进度。双击 results 目录里的“打开人工评价.cmd”可自动保存到项目。';
  on('retry',()=>{if(!ready)return location.reload();error='';flush();});
 }
 async function api(body){
