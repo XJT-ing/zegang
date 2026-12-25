@@ -7,9 +7,10 @@ from pathlib import Path
 
 from .build_portable import ROOT, OFFLINE, embedded_feed, render
 from .check_deployment import SITE, checked_html, verify_pages
+from .update_market import classroom
 
 ORIGIN = "https://github.com/XJT-ing/zegang.git"
-FILES = (OFFLINE.name, "docs/index.html")
+FILES = (OFFLINE.name, "docs/index.html", "docs/study.html", "results/classroom/当前岗位实验.json")
 
 
 def git(*args):
@@ -36,6 +37,7 @@ def check():
         doc=json.loads(snapshot.read_text("utf8"))
         if doc["version"]!=feed["version"] or doc["jobs"]!=feed["jobs"]:
             raise ValueError("岗位快照与网页不一致，请重新构建。")
+    classroom(check=True)
     print("待发布版本",feed["version"],feed["as_of"],len(feed["jobs"]),"个岗位。")
     return feed
 
@@ -51,8 +53,8 @@ def publish():
         print("已提交的岗位页面没有变化，固定二维码继续有效。")
         return
     if set(changes.splitlines())!=set(FILES):
-        raise ValueError("需要同时更新本地与在线两个入口。")
-    print("将向 XJT-ing/zegang 公开两个网页文件，含岗位摘要和相关投影参数。")
+        raise ValueError("日常换批需要同步两个工作台入口、课堂页和实验记录。其他改动请单独核对。")
+    print("将向 XJT-ing/zegang 公开工作台、课堂页与实验记录，含岗位摘要和相关投影参数。")
     if input("确认本次内容可以公开后，输入 Y 并回车发布。其他输入退出  ").strip().lower()!="y":
         return
     if check()!=feed or git("rev-parse","HEAD")!=head:

@@ -39,7 +39,8 @@ class PagesTest(unittest.TestCase):
             self.assertIn(mime, page)
 
     def test_pages_matching_worker_and_html(self):
-        server={SITE:checked_html(),SITE+"sw.js":(PAGES/"sw.js").read_bytes()}
+        server={SITE:checked_html(),SITE+"sw.js":(PAGES/"sw.js").read_bytes(),
+                SITE+"study.html":(PAGES/"study.html").read_bytes()}
         def fetch(url,limit):
             return server[url][:limit+1]
         self.assertEqual(verify_pages(SITE,fetch),SITE)

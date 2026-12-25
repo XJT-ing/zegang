@@ -4,7 +4,7 @@
 
 择岗帮助学生判断哪些实习值得申请、哪些项目最能说明自己的贡献，以及应该为每个岗位补充什么。项目源自深圳大学《大数据分析》个人课程设计。
 
-**如何看岗位数量**　首页显示当前仍在核验期内的岗位，更新日期见“岗位库”。企业列表、详情核验、增量合并与网页打包由维护端完成。新一批会加入新增岗位、更新原有信息、保留尚在有效期内的旧记录，并移除已撤回或过期的记录。换批后，网页和下载的离线文件可能显示不同数量。实验页固定使用 2026-12-20 的 413 个岗位。
+**课堂演示使用 2026-12-21 的深圳岗位快照**　工作台和[课堂实验](https://xjt-ing.github.io/zegang/study.html#demo)共用 `43841848c568`，覆盖 28 家企业、420 个实习岗位，412 个有详情。当天核验 384 岗，沿用前一天仍有效的 36 岗。课堂页固定按快照日复算，工作台按实际访问日期隐藏过期记录。每岗保留原核验日期，投递前请到企业官网确认。
 
 <p align="center"><a href="https://xjt-ing.github.io/zegang/"><img src="docs/qr.png" width="188" alt="扫码打开择岗"></a><br>手机扫码或电脑打开同一网址</p>
 
@@ -29,7 +29,9 @@
 
 选择一至三个岗位后，系统优先核对共同缺口。只补名称不会提升追问后的排名。每份定制稿可分别调整技能顺序、查看岗位要求中哪些已有行动依据，并把回答追加到对应项目或替换原句。修改稿件不会改变通用简历。
 
-[能力画像与排序对照](results/release/能力画像与排序实验.md) 记录了四种打分方法、移除头部企业的敏感性分析及固定岗位的回答回放。12 条虚构经历与职位标题的匹配实验中，默认方法 NDCG@5 为 0.6648，原公式为 0.5906。这里使用职位名称作为相关性的代理，仍需在真实学生独立评价中验证。
+**固定岗位，改变回答。** 6 组虚构经历各选两个有共同技能缺口的岗位，先固定目标，再比较两种排序。只补一个技能名，原公式有 9 岗上升，默认排序有 0 岗上升。两岗都采用具体行动后，默认排序有 10 岗上升、2 岗持平，撤回后 12 岗都恢复。可在[课堂页](https://xjt-ing.github.io/zegang/study.html#demo)切换回答，或查阅[同一快照的逐项结果](results/classroom/当前岗位实验.json)。
+
+**换一组经历，检查前五名。** 12 条虚构经历按岗位标题规则近似评价相关性。原公式、默认排序、默认加 S4 的 NDCG@5 分别为 0.5906、0.6596、0.6342。标题可能漏掉实际职责相关的岗位，以上结果只能检验排序行为，无法推断真实满意度或录用率。
 
 ## 研究问题与边界
 
@@ -42,7 +44,11 @@
 | 可解释推荐 | 分开处理硬约束、工作内容、加分技能和项目行动 | 对照简历原句、条件来源与同分情况 |
 | 追问实验 | 固定场景与候选池，比较团队表述、技能清单、单岗采用、双岗采用和撤回 | 比较新增证据、分数变化和名次变化，检查未选岗位分数 |
 
-[2026-12-20 原公式冻结实验](https://xjt-ing.github.io/zegang/study.html)收录深圳 28 家单位的 413 个实习岗位，405 个核对过详情。六个虚构场景中，把一条个人行动用于两个目标岗位时，12 个目标中 10 个上升、1 个持平、1 个下降。起初有 6 个目标与其他候选同分。该实验检验证据如何进入排序，不能推断录用率或真实求职满意度。
+## 历史投递分类的独立测试
+
+在 473,034 条历史人岗记录上按用户划分训练、验证和测试集。11 个冻结模型统一预测了 675 名测试用户的 69,491 条记录。随机森林 RF02 相对原 LightGBM 的全局 AUC 差值从验证时的 +0.006620 缩小到测试时的 +0.005056，95% 区间覆盖零。前十排序 NDCG@10 的差值从 +0.006461 变为 −0.001867。测试后停止选模，工作台继续使用原来的默认排序。
+
+[独立测试结论与区间图](results/classroom/历史投递实验.md)　·　[11 个模型的指标](results/classroom/模型指标与变化.csv)　·　[预定配对比较](results/classroom/预定配对区间.csv)
 
 岗位为定期核验的样本，可能过期或撤回。实际可见数量随日期变化。缺少书面证据不能说明一个人没有相关能力。投递请以原始招聘页面为准。
 
@@ -60,15 +66,17 @@ python -m http.server 8080 --bind 127.0.0.1 --directory docs
 python -B -m tools.build_portable --from-page
 python -B -m unittest discover -s tests -p test_pages.py
 node --test tests/diagnosis.test.cjs tests/evidence_journey.test.cjs tests/demo_browser.test.cjs tests/resume_import.test.cjs tests/profile_matching.test.cjs tests/workbench_flow.test.cjs extension/tests/capture.test.cjs
-node tools/study_contributions.cjs --verify
-node tools/study_matching.cjs --verify
+node tools/study_classroom.cjs --verify
+node --test tests/classroom.test.cjs
 ```
 
 手机导入的浏览器集成测试可单独运行。测试环境需有 `python-docx` 和 `playwright-core`，把 `ZEGANG_BROWSER` 指向已安装的 Chromium 或 Edge 可执行文件，运行 `node --test tests/resume_import.test.cjs`。测试使用临时生成的虚构简历，在断网条件下检查导入、拖放、诊断和导出回读。未设置浏览器时只运行基础测试。
 
 网页构建直接校验并内嵌已固定版本的 PDF 组件。升级组件时按 [打包脚本](tools/pack_pdfjs.py) 中的版本和命令重新打包，复核来源、授权声明和 `tools/build_demo.py` 中的摘要后重新测试。GitHub 语言统计排除构建产物和第三方依赖，保留手写界面、算法与测试代码。
 
-两条 `--verify` 命令用当前排序代码和[固定实验输入](results/release/market-76003ddc8ae5.json.gz)复算，分别核对[原公式记录](results/release/追问对照.json)和[排序对照](results/release/岗位匹配对照.json)。压缩文件只包含从已发布网页提取的公开岗位摘要、词典及有限的模型投影。对当前网页运行相同脚本时去掉 `--verify`，结果只在终端显示。不同快照的名次和分数不可直接横比。
+`node tools/study_classroom.cjs --verify` 从工作台读取发布时的岗位，复算排序指标、技能统计和追问结果，核对课堂网页和 JSON。维护端更换岗位库后用 `node tools/study_classroom.cjs --write` 同步这两个文件。更新脚本已包含这一步，日常发布会核对两个工作台入口、课堂页和实验记录。
+
+早期[排序实验](results/release/能力画像与排序实验.md)保留当时的[独立输入](results/release/market-76003ddc8ae5.json.gz)，只用于复现旧版。`node tools/study_contributions.cjs --verify` 和 `node tools/study_matching.cjs --verify` 分别核对旧版追问和排序。跨批次的分数还会受岗位构成影响。
 
 ## 如何读源码
 
@@ -81,13 +89,14 @@ node tools/study_matching.cjs --verify
 
 | 路径 | 内容 |
 | --- | --- |
-| [docs](docs/) | Pages 入口、离线缓存脚本、固定二维码和冻结实验页 |
+| [docs](docs/) | Pages 入口、离线缓存脚本、固定二维码和课堂实验页 |
 | [workbench](workbench/) | 浏览器交互、个人贡献识别、推荐、接续、Word 导出和本机服务 |
 | [vendor/pdfjs](vendor/pdfjs/) | 随网页分发的 [PDF.js](https://github.com/mozilla/pdf.js) 离线组件及中文字符映射，见[授权声明](vendor/pdfjs/NOTICE.txt) |
 | [tools](tools/) | 清洗、EDA、训练与迁移、岗位更新、发布及复现实验脚本 |
 | [extension](extension/) | 用户主动选择岗位内容的浏览器扩展原型 |
 | [tests](tests/) | 数据处理、前端流程和发布检查 |
-| [results/release](results/release/) | 已发布的实验输入、结果、方法说明和界面截图 |
+| [results/classroom](results/classroom/) | 同批岗位的排序与追问、历史投递独立测试汇总 |
+| [results/release](results/release/) | 早期实验归档、方法说明和界面截图 |
 
 仓库提供程序源码、公开岗位摘要、前端推理所需的有限投影参数及部分实验结果。完整训练、历史数据分析、本机研究工作台与其余依赖数据的测试需要另行准备有权使用的数据和模型。个人简历、录屏、原始招聘行为表、完整训练模型和个人评价记录不在仓库内。企业岗位内容与第三方资料的权利归相应权利人所有。
 

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>历史投递预测｜独立测试最终评价</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142f40;font:16px/1.8 "Microsoft YaHei","PingFang SC",sans-serif;background:#fff}
+main,header,footer,nav{max-width:1160px;margin:auto;padding:0 32px}
+header{padding-top:42px;padding-bottom:20px;border-top:7px solid #07685d}
+.meta{color:#07685d;font-weight:700;font-size:14px;letter-spacing:1.3px}
+h1,h2,h3{line-height:1.42;margin:0 0 14px}
+h1{font-size:clamp(27px,4vw,42px);margin-top:12px;letter-spacing:-.5px}
+h2{font-size:25px}h3{font-size:18px;margin-top:24px}
+h2 span{font:600 18px Arial;color:#08786e;margin-right:16px}
+p{margin:10px 0 16px;max-width:62em}
+header p{font-size:18px;margin-bottom:0}
+strong{color:#006a5b}
+nav{display:flex;gap:10px 28px;flex-wrap:wrap;padding-bottom:22px}
+a{color:#07685d;text-decoration:underline;text-underline-offset:5px;font-size:14px}
+section{border-top:1px solid #c4d3d8;padding:32px 0;scroll-margin-top:12px}
+.scroll,figure{overflow:auto;margin:16px 0}
+figure{border:1px solid #dbe5e7}img{display:block;width:100%;min-width:810px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #dbe5e7;padding:9px 10px}
+th:first-child,td:first-child{text-align:left;font-weight:600}
+th{background:#eaf1f4;font-weight:600}small{display:block;font-size:12px;color:#536b7e}
+tbody tr:hover{background:#edf6f4}
+.first tbody tr:nth-child(2),#primary tbody tr:first-child{background:#e1f2ed;color:#075e55;font-weight:600}
+.pair table{font-size:13px}.pair td{padding:9px 5px}.pair small{font-size:11.5px}
+.note,footer{font-size:14px;color:#486475}
+.call{padding:12px 18px 12px 22px;margin:18px 0;border-left:4px solid #08786e;background:#f1f8f6}
+details{margin:14px 0;border-top:1px solid #dbe5e7;padding:12px 0 0}
+summary{cursor:pointer;font-weight:600;color:#07685d}
+footer{padding-bottom:32px}
+@media(max-width:700px){main,header,footer,nav{padding-left:16px;padding-right:16px}header{padding-top:24px}header p{font-size:16px}h2{font-size:21px}section{padding:22px 0}td,th{padding:8px}}
+@media print{body{font-size:10pt}nav,footer a{display:none}main,header,footer{padding:0}section{padding:12pt 0}h2,h3,summary{break-after:avoid}tr,figure{break-inside:avoid}.scroll,figure{overflow:visible}img{min-width:0}table,.pair table,small,.pair small{font-size:7.5pt}th,td,.pair td{padding:3pt}details::details-content{display:block;content-visibility:visible}}
+</style>
+</head>
+<body>
+<header id="top">
+<div class="meta">择岗　/　历史投递预测　　2026-12-25　·　独立测试最终评价</div>
+<h1>RF02 的全局 AUC 略高，前十排序优势未保持</h1>
+<p>在 675 名留出用户的 69,491 条记录中，随机森林 RF02 的全局 AUC 为 <strong>0.56763</strong>，原 LightGBM（TREE）为 0.56258。差值约 +0.00506，95% 配对区间为 [−0.00058, +0.01095]，仍不足以确认稳定提升。</p>
+</header>
+<nav>
+<a href="#primary">主比较</a><a href="#user">个人排序</a><a href="#models">11 个模型</a>
+<a href="#errors">分类与误差</a><a href="#pairs">13 组对照</a><a href="#curves">ROC 与 PR</a><a href="#method">方法与存档</a>
+</nav>
+<main>
+<section id="primary">
+<h2><span>01</span>验证集上的改善保留了多少</h2>
+<p>差值均为 RF02 减 TREE。两者共用 35 列特征，按同一批用户的全部历史候选计算。模型与阈值在测试前已锁定，主指标为全局 ROC-AUC。</p>
+@@main@@
+<p class="note">全局 AUC 和 AP 在测试集上仍为正差值。AP 的差距从 +0.00310 缩小到 +0.00056。两项前十指标及用户等权 AUC 的差值均由正转负。差值由未舍入数据计算。</p>
+<figure>@@intervals@@</figure>
+<p>五项测试区间均覆盖零。现有证据既不足以确认 RF02 有稳定优势，也不足以说明两者等效或 TREE 稳定领先。验证集曾用于选模，其区间只作过程参考。</p>
+</section>
+<section id="user">
+<h2><span>02</span>全局 AUC 略高，为什么个人排序没有改善</h2>
+<p>全局 AUC 衡量随机抽取一条投递和一条未投递记录时，投递记录得分更高的比例，同分计一半。两条记录可以来自不同用户。按测试集的 8,901 个正例和 60,590 个负例计算，约 <strong>99.78%</strong> 的正负组合来自不同用户。</p>
+@@split@@
+<p class="note">此表为事后解释，按正负组合数加权。上表的“用户等权 AUC”先对每位同时有正负例的用户单独计算 AUC，再对 661 人取平均。两种同人指标的权重不同。</p>
+<div class="call">对 667 名有过投递的用户，RF02 的 NDCG@10 相对 TREE 有 245 人提高、261 人降低、161 人持平。前十召回率有 143 人提高、147 人降低、377 人持平。平均来看，RF02 没能把更多实际投递过的岗位排进个人前十。</div>
+<p>NDCG@10 更看重排在前几名的投递岗位。Recall@10 计算每人实际投递的岗位中有多少比例进入前十。两者都保留全部候选，同分按并列组平均收益处理。</p>
+</section>
+<section id="models">
+<h2><span>03</span>全部冻结模型在独立测试集上的表现</h2>
+<p>每格上行是测试成绩，下行是测试减验证。先列原基线和预定主方案，其他模型按冻结清单排列。不同分区的用户不同，跨分区变化仅作描述。</p>
+<div class="first">@@models@@</div>
+<p>11 个模型的全局 AUC 和 AP 均低于各自验证成绩。测试集的投递占比也从验证集的 13.45% 降至 12.81%，这会影响 AP 的比较。仅凭这两批数据无法把变化归因于过拟合。</p>
+<details><summary>展开 11 个模型的验证成绩</summary>@@valid@@</details>
+<p class="note">B2、R、ALL 分别为仅文本、加入人岗关系、再加入两侧属性的逻辑回归。DT00、RF00、TREE 为固定决策树、随机森林、LightGBM。LR01、DT02、RF02、GB10 为四类模型各自在验证集选出的配置。N3 使用原 LightGBM 参数，训练时重分配两类未投递记录的权重。</p>
+</section>
+<section id="errors">
+<h2><span>04</span>固定阈值下，少了多少误报，又多了多少漏判</h2>
+<p>RF02 将 36,293 条记录判为投递，TREE 判了 41,687 条。RF02 <strong>少误报 4,786 条，多漏判 608 条</strong>。精确率从 14.39% 升至 14.86%，分类召回率从 67.41% 降至 60.58%，F1 从 0.23721 变为 0.23862。</p>
+<div class="first">@@class_test@@</div>
+<p class="note">每个模型沿用验证集上使 F1 最大的最低阈值，分数达到阈值即判投递，实际计算保留全精度。分类召回率的分母是全部 8,901 条投递，前十召回率对每位有投递的用户等权。模型分数未经概率校准。</p>
+<details><summary>展开验证集的固定阈值与混淆矩阵</summary>@@class_validation@@</details>
+<h3>哪些记录更难区分</h3>
+<p>两种模型对重复行为记录的区分能力都较弱。以 RF02 为例，单次记录的 AUC 为 0.57508，重复记录为 0.54145。岗位正文缺失的 530 条记录中只有 44 条投递，RF02 漏掉 40 条，TREE 漏掉 44 条。这个子组样本很少，结论只适用于本次观察。</p>
+<details><summary>按行为、岗位编号和正文缺失查看分层结果</summary>@@slices@@
+<p class="note">误报率以各组未投递记录为分母，漏判率以各组实际投递为分母。前两组共享全部正例，分别与浏览未投递、无浏览记录且未投递的负例比较。各维度存在重叠，不能相加。无浏览记录无法确定是否曝光。</p></details>
+</section>
+<section id="pairs">
+<h2><span>05</span>把更换算法与调参的差值分开看</h2>
+<p>固定森林 RF00 比 TREE 的测试 AUC 高 0.00379。RF02 比 RF00 再高 0.00126，后者的 95% 区间为 [−0.00063, +0.00317]。两部分相加得到主比较的差值。没有充分证据将这次差异归结为调参带来的稳定收益。</p>
+<p>N3 相对 TREE 的测试 AUC 只高 0.00062，NDCG@10 低 0.00344。负例重分配也未显示稳定优势。其余比较均按冻结顺序保留，不依据测试表现重新选模。</p>
+<details open><summary>全部预定差值与 95% 配对区间</summary><div class="pair">@@comparisons@@</div></details>
+<p class="note">每次按用户整体有放回抽取 675 人，同一次抽取用于全部模型。全局指标按用户重复次数重算，用户指标按符合条件者求均值。随机种子 42，2,000 次，取差值的第 2.5 与 97.5 百分位。区间仅反映用户抽样波动，未计入重训与选模不确定性。除预定主比较外，其他对照作为辅助分析，未做多重比较校正。</p>
+</section>
+<section id="curves">
+<h2><span>06</span>连续分数的 ROC 与 PR 曲线</h2>
+<figure>@@curves0@@</figure>
+<details><summary>特征与负例权重</summary><figure>@@curves1@@</figure></details>
+<details><summary>四种分类器的固定配置</summary><figure>@@curves2@@</figure></details>
+<details><summary>验证集选定配置与原基线</summary><figure>@@curves3@@</figure></details>
+<p class="note">ROC 随机参考为对角线，PR 随机参考为投递占比 12.81%。AP 用每次召回率的增量加权精确率。完整曲线及各点阈值已在本机逐模型存档。</p>
+</section>
+<section id="method">
+<h2><span>07</span>评价范围与复核记录</h2>
+<div class="scroll"><table><thead><tr><th>分区</th><th>用户</th><th>记录</th><th>投递</th><th>浏览未投递</th><th>无浏览且未投递</th><th>前十人数</th><th>用户 AUC 人数</th></tr></thead>
+<tbody><tr><td>训练</td><td>3,146</td><td>330,649</td><td>42,590</td><td>47,315</td><td>240,744</td><td>—</td><td>—</td></tr>
+<tr><td>验证</td><td>674</td><td>72,894</td><td>9,802</td><td>10,919</td><td>52,173</td><td>671</td><td>665</td></tr>
+<tr><td>独立测试</td><td>675</td><td>69,491</td><td>8,901</td><td>10,229</td><td>50,361</td><td>667</td><td>661</td></tr></tbody></table></div>
+<p>智联招聘脱敏历史行为按用户互斥划分。投递优先计为正例。岗位编号可以跨区，本次测试覆盖 54,889 个岗位。测试前已复算验证分数与配对区间，使用训练期词表、IDF、标准化参数和数值模型。全部模型共 764,401 个预测分数先落盘并校验，再按唯一人岗键关联行为。</p>
+<details><summary>运行成本与环境</summary>@@costs@@
+<p class="note">训练用时来自历史记录。本次没有训练。第四阶段原搜索总耗时 221.83 秒，进程峰值 600.6 MiB。本次静态特征转换 6.90 秒，整个评价进程耗时 21.89 秒，峰值 1,022.8 MiB。模型回放包括各自计时段内的数值模型读取与计算，预先载入的共享模型包和特征转换另计。不同实现的耗时不可直接外推到线上。</p>
+<p class="note">jobmatch · Python 3.12.16 · scikit-learn 1.8.0 · LightGBM 4.7.0 · NumPy 2.2.6 · pandas 2.3.3 · 两线程上限</p></details>
+<p class="call">结论只涉及留出用户在历史候选中的投递预测。它无法验证校园岗位推荐质量、真实岗位适配度或录用效果。独立测试至此结束，保留冻结模型、阈值和全部结果，不再用本批用户调参或选模。</p>
+</section>
+</main>
+<footer>实验编号　tuning-20261225　/　holdout　　仅含汇总结果　　<a href="#top">返回顶部</a></footer>
+</body>
+</html>

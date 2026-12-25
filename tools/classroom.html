@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>择岗｜深圳实习岗位与追问实验</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;color:#163831;background:#fff}
+main,header{width:min(1060px,94%);margin:auto}
+header{padding:22px 0 16px;border-top:6px solid #036a56}
+#stamp{font-size:14px;color:#086954;letter-spacing:.7px}
+h1,h2,h3{line-height:1.35;margin:10px 0}h1{font-size:clamp(25px,3.2vw,39px)}h2{font-size:24px}
+p{margin:8px 0 14px}section{padding:22px 0;border-top:1px solid #cbded8}
+strong,b{color:#046752}small,.note{color:#4a6961;font-size:14px}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+select,button{font:inherit;cursor:pointer;padding:8px 12px;border:1px solid #b5cdc7;border-radius:6px;color:#163831;background:white}
+button:hover{background:#edf6f3}button[aria-pressed="true"]{background:#046752;color:white;border-color:#046752}
+select{max-width:100%}.material{padding:13px 20px;border-left:4px solid #0b755f;background:#eff7f3;font-size:18px}
+.material p{margin:2px 0}.material b{display:inline-block;min-width:98px;font-size:15px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:right}
+td,th{padding:10px 12px;border-bottom:1px solid #deebe7;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+th{color:#42605b;font-size:14px;font-weight:500}tr.focus{background:#f2f8f6;font-weight:600}
+#delta td{font-size:19px}#delta td:first-child{font-size:16px;white-space:normal;max-width:410px}
+#delta td:nth-child(2){color:#056854;font-weight:700}
+#verdict{font-size:18px;color:#075f50;font-weight:600}
+summary{cursor:pointer;color:#056854;margin:12px 0}
+#market{padding-bottom:45px}.note{max-width:950px}
+@media(max-width:730px){body{font-size:15px}header,section{padding:14px 0}.material{font-size:16px;padding:10px}.material b{display:block}button,select{font-size:14px;padding:7px 9px}td,th{padding:8px 7px}#delta td:first-child{min-width:188px}#delta td{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div id="stamp"></div>
+<h1>简历里多写一句，哪些岗位会改变排名？</h1>
+<div id="intro"></div></header>
+<main>
+<section id="demo">
+<div class="controls">
+<label>虚构案例 <select id="case" aria-label="虚构案例"></select></label>
+<button id="mention" type="button">只列技能</button><button id="team" type="button">只写团队</button>
+<button id="single" type="button">仅第一岗采用</button><button id="both" type="button">两岗采用</button>
+<button id="withdraw" type="button">撤回</button>
+</div>
+<div class="material"><p><b>原始经历</b><span id="resume"></span></p><p><b>本次回答</b><span id="reply"></span></p></div>
+<div aria-live="polite">
+<div class="scroll"><table><thead><tr><th>同一批候选中的两个岗位</th><th>原名次 → 新名次</th><th>排序分变化</th><th>行动依据数</th><th>同分岗位数*</th></tr></thead><tbody id="delta"></tbody></table></div>
+<p id="verdict"></p></div>
+<div class="note">* 同分岗位数含目标岗。排名变化也会受其他候选移动影响。此处回放固定输入下的默认排序，不能推断真实录用率。</div>
+</section>
+<section><h2>同一组目标岗位，五种补充方式</h2>
+<p id="scope"></p>
+<div class="scroll"><table><thead><tr><th>追问回答</th><th>原公式上升</th><th>默认上升</th><th>默认持平</th><th>默认下降</th><th>新增行动依据</th></tr></thead><tbody id="treatments"></tbody></table></div>
+<p id="ties" class="note"></p>
+</section>
+<section><h2>技能清单会挤掉原来的推荐吗？</h2>
+<p id="ranking"></p>
+<div class="scroll"><table><thead><tr><th>排序方法</th><th>NDCG@5</th><th>前五相关比例</th><th>加长清单后前五保留比例</th></tr></thead><tbody id="methods"></tbody></table></div>
+<p class="note">NDCG@5 衡量相关岗位在前五名中的位置，越靠前得分越高。标题规则仅用于评价，可能漏掉职责相关但名称不同的岗位。保留比例衡量稳定性，无法证明学生满意度。</p>
+<details><summary>查看不同方向的对照结果</summary><div class="scroll"><table><thead><tr><th>主题</th><th>标题命中数</th><th>原公式 NDCG@5</th><th>默认 NDCG@5</th></tr></thead><tbody id="topics"></tbody></table></div></details>
+</section>
+<section id="market"><h2>企业样本与条件缺失</h2>
+<label>查看方向 <select id="area"></select></label>
+<p id="count"></p><p id="skills"></p><p class="note" id="missing"></p>
+<p id="dates" class="note"></p>
+<p class="note">按工作台发布时的岗位库计算。跨批次对比会同时受到岗位构成和权重变化的影响。每岗每项技能只计一次。未提及的条件需向原站核实，工作台会按有效期隐藏过期记录。</p>
+</section>
+</main>
+<script>
+'use strict';
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const row=(cells,on=false)=>'<tr'+(on?' class="focus"':'')+'>'+cells.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>';
+const pct=v=>(100*v).toFixed(1)+'%';
+const keys=['mention','team','single','both','withdraw'],current=data.demand,top=data.groups[0];
+const cases=current.rows.filter(r=>!r.skipped);
+el('stamp').textContent='择岗　/　课堂实验　　岗位快照 '+data.as_of+'　·　'+data.version;
+el('dates').textContent='全库 '+top.n+' 岗中，'+data.verified+' 岗在 '+data.as_of+' 核验，另有 '+(top.n-data.verified)+' 岗沿用此前仍在有效期内的记录。';
+el('intro').textContent=top.companies+' 家企业，'+top.n+' 个深圳实习岗位。保持候选池和原始经历不变，切换回答内容与采用范围。';
+el('case').innerHTML=cases.map(x=>'<option>'+esc(x.area+' · '+x.skill)+'</option>').join('');
+let kind='mention';
+function show(k){
+  kind=k;
+  const c=cases[el('case').selectedIndex],items=c[k];
+  for(const id of keys)el(id).setAttribute('aria-pressed',String(id===k));
+  el('resume').textContent=c.resume;
+  el('reply').textContent=({team:'团队完成了 '+c.skill+' 相关工作。',mention:'技能清单 '+c.skill,withdraw:'已撤回本次回答。'})[k]||c.reply;
+  el('delta').innerHTML=items.map((a,i)=>row([c.jobs[i],a.oldRank+' → '+a.rank,(a.score>0?'+':'')+a.score.toFixed(2),a.old+' → '+a.now,a.beforeTies+' → '+a.afterTies])).join('');
+  el('verdict').textContent=({mention:'只列出技能名，两个岗位都没有增加行动依据。',team:'团队完成了任务，个人承担的部分仍待确认。',single:'只有第一岗使用了回答，第二岗的排序分保持不变。',both:'两岗都识别出个人行动，分数变化取决于各自的岗位要求。',withdraw:'撤回后，两岗都恢复到原来的分数和名次。'})[k];
+}
+for(const k of keys)el(k).onclick=()=>show(k);
+el('case').onchange=()=>show(kind);
+show(kind);
+const s=current.summary,base=data.baseline.summary;
+el('scope').textContent=cases.length+' 个可比的虚构场景，共 '+s.both.pairs+' 个目标。按原公式补充前的顺序选择符合预设技能缺口的两个岗位，优先跨企业。各方法沿用同一对岗位。';
+el('treatments').innerHTML=keys.map(k=>row([el(k).textContent,base[k].up,s[k].up,s[k].unchanged,s[k].down,s[k].deltaEvidence],k==='both')).join('');
+const results=cases.flatMap(c=>c.both),solo=results.filter(x=>x.beforeTies===1);
+el('ties').textContent='两岗采用时，'+(results.length-solo.length)+' 个目标原来与其他候选同分。在原先分数唯一的 '+solo.length+' 个目标中，'+solo.filter(x=>x.move>0).length+' 个上升。每个获得新增证据的岗位单独计数。';
+const study=data.ranking;
+el('ranking').textContent='另用 '+study.rows.length+' 条虚构项目经历进行检验，其中 '+study.rows.filter(x=>x.positives).length+' 条有标题命中。先按职位名称规则判断相关性，再给每份经历追加同一份技能清单，观察前五名变化。';
+const labels={baseline:'原公式',bounded:'限制技能清单得分',demand:'再按岗位与企业频率加权（默认）',fusion:'默认排序加历史 S4'};
+el('methods').innerHTML=Object.entries(labels).map(([k,title])=>{const x=study.summary.clean[k];return row([title,x.ndcg.toFixed(4),pct(x.precision),pct(study.summary.noise[k].retention)],k==='demand')}).join('');
+el('topics').innerHTML=study.rows.map(x=>row([x.name,x.positives,x.clean?.baseline.ndcg.toFixed(4)??'—',x.clean?.demand.ndcg.toFixed(4)??'—'])).join('');
+el('area').innerHTML=data.groups.map(g=>'<option>'+esc(g.name)+'</option>').join('');
+function market(){
+  const g=data.groups[el('area').selectedIndex],f=g.coverage;
+  el('count').textContent=g.companies+' 家企业，'+g.n+' 个岗位，其中 '+f.detail+' 个核验过详情。';
+  el('skills').textContent=g.skills.map(([t,n])=>t+' '+n+' 岗').join('　');
+  el('missing').textContent='未识别到明确要求的岗位数　学历 '+(g.n-f.degree)+'　每周出勤 '+(g.n-f.days)+'　时长 '+(g.n-f.months)+'　届别 '+(g.n-f.years);
+}
+el('area').onchange=market;
+market();
+</script>
+</body>
+</html>

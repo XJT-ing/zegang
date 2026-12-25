@@ -45,6 +45,12 @@
 !/extension/tests/capture.test.cjs
 !/extension/tests/jobs.html
 !/results/
+!/results/classroom/
+!/results/classroom/当前岗位实验.json
+!/results/classroom/模型指标与变化.csv
+!/results/classroom/预定配对区间.csv
+!/results/classroom/主比较配对区间.svg
+!/results/classroom/历史投递实验.md
 !/results/release/
 !/results/release/market-76003ddc8ae5.json.gz
 !/results/release/追问对照.json

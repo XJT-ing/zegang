@@ -41,6 +41,7 @@ async function study(file,method='demand',fixedPairs=null,frozen=false){
   if(pair.some(j=>!j)){rows.push({area,skill,skipped:'不足两个可比较岗位'});continue;}
   if(fixedPairs){
    const frozen=fixedPairs.find(row=>row.area===area&&row.skill===skill);
+   if(frozen?.skipped){rows.push({area,skill,skipped:frozen.skipped});continue;}
    assert.equal(frozen.ids.length,2);
    for(const [idx,id] of frozen.ids.entries()){
     pair[idx]=eligible.find(j=>j.id===id);

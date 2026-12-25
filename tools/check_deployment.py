@@ -68,7 +68,8 @@ def verify_pages(url=SITE, fetch=online):
     url=address(url)
     if url.lower() != SITE:
         raise ValueError("网址与 XJT-ing/zegang 不符。")
-    for name,expected in (("",checked_html()),("sw.js",(PAGES/"sw.js").read_bytes())):
+    for name,expected in (("",checked_html()),("sw.js",(PAGES/"sw.js").read_bytes()),
+                          ("study.html",(PAGES/"study.html").read_bytes())):
         if fetch(url+name,len(expected))!=expected:
             raise ValueError(f"{name or '首页'} 与本地构建不一致，请检查部署进度和缓存。")
     return url
@@ -101,7 +102,7 @@ if __name__=="__main__":
         url=verify_pages()
         target=PAGES/"qr.png"
         target.write_bytes(qr_png(url))
-        print("Pages 首页和离线缓存脚本一致，二维码回读通过。",target)
+        print("Pages 首页、课堂页和离线缓存脚本一致，二维码回读通过。",target)
         raise SystemExit(0)
     name="国内静态" if args.market else "课堂演示"
     if not args.site:

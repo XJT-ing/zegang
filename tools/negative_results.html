@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>择岗 · 负样本实验结果</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f5;color:#173437;font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1150px;margin:auto;padding:0 32px}header{background:#103337;color:#f9fcf6;padding:34px 0 33px;border-bottom:4px solid #68c6a7}
+header small{font-size:14px;color:#a7d9cb;letter-spacing:1px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3.5vw,39px);line-height:1.32;margin:14px 0}header p{color:#c9e3dc;max-width:920px}
+section{padding:32px 0;border-bottom:1px solid #cbd8d4}h2{font-size:22px;margin-bottom:7px;line-height:1.45}h2 span{color:#147965;font-size:15px;vertical-align:3px;margin-right:14px}
+h3{font-size:16px;margin:16px 0 8px}p{max-width:960px}small,.muted,footer{color:#526b6b;font-size:13px}.scroll{overflow-x:auto;margin:15px 0 8px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;background:white}th,td{padding:9px 13px;border-bottom:1px solid #deE6e2}th{background:#e5eeea;font-size:13px;font-weight:600}
+td:first-child,th:first-child{text-align:left}tr.main td{background:#e5f5ee}tr:hover td{background:#f3f5e4}
+strong{color:#086651}details{margin-top:15px}summary{cursor:pointer;font-weight:bold;color:#186d64;padding:6px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:16px 0}.box{background:white;border:1px solid #d6e2dd;padding:18px 20px;min-width:0}
+.box h3{margin-top:0}.box>svg{width:100%;display:block}.box p{font-size:14px}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}select{padding:7px 12px;color:#153f3f;font:inherit;border:1px solid #468979;background:white}
+.key{display:inline-block;width:20px;height:3px;vertical-align:4px;background:#096b64;margin-right:6px}.ref{background:#b36b26}
+#facts{display:flex;gap:12px 32px;flex-wrap:wrap}#facts b{display:block;font-size:21px;color:#145c54}
+svg text{font-family:"Microsoft YaHei",sans-serif;fill:#466162;font-size:12px}footer{padding:22px 0 45px}
+@media(max-width:760px){main,header>div{padding:0 16px}.pair{grid-template-columns:1fr;gap:10px}th,td{padding:8px 10px}.box{padding:14px}section{padding:24px 0}body{font-size:14px}}
+@media print{body{background:white}header{background:white;color:#153f3f}header small,header p{color:#153f3f}section,.pair{break-inside:avoid}.scroll{overflow:visible}th,td{padding:5px;font-size:11px}}
+</style>
+<header><div>
+<small>择岗　/　历史投递研究　　 阶段 1–2　·　仅验证集</small>
+<h1>训练时怎样处理未投递的岗位？</h1>
+<p id="lead"></p>
+</div></header>
+<main>
+<section>
+<h2><span>01</span>同一批候选，七种训练策略</h2>
+<p id="base"></p>
+<div id="overview"></div>
+<p class="muted">N0–N3 各训练一次。M 组为抽样种子 42、43、44 的均值，每次保留相同用户和全部正例。模型种子固定为 42。M 组只用于研究负例来源。</p>
+<details><summary>查看全部 13 次训练的样本量和指标</summary><div id="runs"></div></details>
+<details><summary>查看原有特征对照与同分情况</summary><div id="features"></div><p class="muted">同人相同输入中同时出现正负标签，按该组覆盖的行计数。同分率以所有同人正负配对为分母。</p></details>
+</section>
+<section>
+<h2><span>02</span>与对照组相比，变化有多大？</h2>
+<p>按用户整体有放回抽取 2,000 次，两边使用相同的用户及重复次数。圆点表示完整验证集上的差值，横线是探索性 95% 百分位区间。</p>
+<div id="deltas"></div>
+<p class="muted">左组减右组。区间跨过零，表示本轮数据仍与增减两种方向相容。M 组在每次重抽中先求逐种子差再平均，未计入新的训练随机性，也未校正多重比较。</p>
+<details><summary>逐个查看匹配组的配对结果与区间</summary><div id="seeds"></div></details>
+</section>
+<section>
+<h2><span>03</span>为什么只看浏览记录会得出不同判断？</h2>
+<p id="splitnote"></p><div id="groups"></div>
+<p id="contrast"></p>
+<details><summary>查看原 TREE 的重复行为、岗位文本与错误分布</summary><div id="audit"></div><p class="muted">子组之间可能重叠。假阳性率以未投递为分母，漏判率以已投递为分母。使用原 TREE 全验证集阈值，子组不另选阈值。</p></details>
+</section>
+<section>
+<h2><span>04</span>逐个核对曲线与分类错误</h2>
+<div class="tools"><label for="model">选择验证结果</label><select id="model"></select>
+<span><i class="key"></i>所选模型</span><span><i class="key ref"></i>原 TREE</span></div>
+<div id="facts" aria-live="polite"></div>
+<div class="pair"><div class="box"><h3>ROC 曲线</h3><div id="roc"></div></div><div class="box"><h3>精确率–召回率曲线</h3><div id="pr"></div></div></div>
+<p class="muted">曲线按横轴区段抽点绘制，保留区段极值。虚线分别表示随机排序与正例占比。指标使用全部连续分数，AP 按召回率的增量加权。</p>
+<div class="pair"><div class="box"><h3>混淆矩阵（人岗对）</h3><div id="conf"></div></div>
+<div class="box"><h3>如何判为投递</h3><p id="threshold"></p><p class="muted">各模型在完整验证集上取 F1 最大的最低阈值。分数达到阈值即判为投递。加权模型的分数未经校准。</p></div></div>
+</section>
+<footer id="foot"></footer>
+</main>
+<script>
+"use strict";
+const data=/*DATA*/;
+const {metrics:m,training:t,sub,diagnostics:d}=data,v=m.validation,c=m.comparisons;
+const el=id=>document.getElementById(id),fmt=(x,n=5)=>x==null?'—':x.toFixed(n),pct=x=>x==null?'—':fmt(100*x,2)+'%',num=x=>x.toLocaleString('en-US');
+const signed=x=>(x>0?'+':'')+fmt(x),interval=z=>'['+signed(z.low)+', '+signed(z.high)+']';
+const label=k=>k.replaceAll('M-mix','M-混合').replace('_vs_',' − ').replace(/_(4[234])$/,' · $1');
+function table(id,head,rows){
+  el(id).innerHTML='<div class="scroll"><table><thead><tr>'+head.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[0].startsWith('N0')?'main':'')+'">'+r.map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+const groups=['N0','N1','N2','N3','M-B','M-U','M-mix'];
+const names=['原始等权','仅浏览负例','类别平衡','降低无浏览记录负例权重','同人只抽浏览负例','同人只抽无浏览记录负例','同人混合抽样'];
+const metric=(g,key)=>v[g]?v[g][key]:m.seed_summary[g][key].mean;
+const columns=['auc','ap','ndcg10','recall10','user_auc'],heads=['ROC-AUC','AP','NDCG@10','Recall@10','用户等权 AUC'];
+el('lead').textContent='类别平衡后，AUC 从 '+fmt(v.N0.auc)+' 变为 '+fmt(v.N2.auc)+'，差值区间为 '+interval(c.N2_vs_N0.auc)+'。前三项主指标没有同时改善，保留原 TREE 作为对照。';
+el('base').textContent=num(m.counts.users)+' 名用户，'+num(m.counts.pairs)+' 对候选，实际投递 '+num(m.counts.positives)+' 对。前十排序按有投递的 '+m.counts.rank_users+' 人平均，用户 AUC 按正负样本都有的 '+m.counts.auc_users+' 人平均。';
+table('overview',['组别','训练策略',...heads],groups.map((g,i)=>[label(g),names[i],...columns.map(k=>fmt(metric(g,k)))]));
+table('runs',['训练组','用户','正例','浏览负例','无浏览记录负例','AUC','AP','NDCG@10','拟合秒数'],Object.keys(t).map(g=>[label(g),num(t[g].users),...['P','B','U'].map(k=>num(t[g][k].count)),...columns.slice(0,3).map(k=>fmt(v[g][k])),fmt(t[g].fit_seconds,2)]));
+table('features',['原模型','特征数','AUC','AP','NDCG@10','同特征异标签行','同人同分率'],['B2','R','ALL','TREE'].map(g=>[g,d.mixed_labels[g].columns,...columns.slice(0,3).map(k=>fmt(v[g][k])),num(d.mixed_labels[g].mixed_rows),fmt(100*d.tied_scores[g].within_user_rate,4)+'%']));
+function bar(z){
+  const x=value=>170+3800*value,color=z.low>0||z.high<0?'#086b5a':'#6a8585';
+  return '<svg width="240" height="22" viewBox="0 0 240 22" style="vertical-align:middle" role="img" aria-label="AUC 差值区间 '+interval(z)+'"><path stroke="#98aaa7" d="M170 0V22"/><path stroke="'+color+'" stroke-width="3" d="M'+x(z.low)+' 11H'+x(z.high)+'"/><circle cx="'+x(z.delta)+'" cy="11" r="5" fill="'+color+'"/></svg>';
+}
+const comparisons=Object.keys(c).filter(k=>!/_4[234]$/.test(k));
+table('deltas',['配对比较','AUC 变化','AUC 区间 · 竖线为零','95% 区间','AP 变化','NDCG 变化'],comparisons.map(k=>[label(k),signed(c[k].auc.delta),bar(c[k].auc),interval(c[k].auc),signed(c[k].ap.delta),signed(c[k].ndcg10.delta)]));
+table('seeds',['对照 · 种子','AUC 变化','AUC 区间','AP 变化','AP 区间','NDCG 变化','NDCG 区间'],Object.keys(c).filter(k=>k.startsWith('M-')).map(k=>[label(k),...columns.slice(0,3).flatMap(q=>[signed(c[k][q].delta),interval(c[k][q])])]));
+el('splitnote').textContent='固定相同的 '+num(sub.positive)+' 个正例，与 '+num(sub.B)+' 个浏览负例（B）或 '+num(sub.U)+' 个无浏览记录负例（U）比较。全体 AUC 是这两个 AUC 按负例数量的加权平均，U 占 '+pct(1-sub.B_share)+'。';
+table('groups',['模型','正例与 B','正例与 U','全体 AUC','仅浏览子集 AP','仅浏览子集 NDCG@10'],groups.slice(0,4).map(g=>[g,fmt(sub.by_run[g].B),fmt(sub.by_run[g].U),fmt(v[g].auc),fmt(m.browsed[g].ap),fmt(m.browsed[g].ndcg10)]));
+el('contrast').textContent='N1 相对 N0，在 B 上的 AUC 变化为 '+signed(sub.subgroup_deltas.N1_vs_N0.B.delta)+'，在 U 上为 '+signed(sub.subgroup_deltas.N1_vs_N0.U.delta)+'。浏览子集中的正例比例也更高，不能直接把子集 AP 当成全体验证成绩。';
+const cuts={not_repeated:'单次行为',repeated:'重复行为',flags_changed:'行为标志变化',not_flags_changed:'行为标志不变',body_missing:'岗位正文缺失',not_body_missing:'岗位正文存在',seen_job:'训练见过编号',not_seen_job:'训练未见编号',same_text_new_id:'新编号 · 标题正文相同',new_text:'新编号 · 文本不同'};
+table('audit',['原模型分层','样本数','正例','AUC','AP','误报数','漏判数','假阳性率','漏判率'],Object.entries(cuts).map(([k,title])=>{const z=d.slices[k];return [title,num(z.pairs),num(z.positives),fmt(z.auc),fmt(z.ap),num(z.classification.fp),num(z.classification.fn),pct(z.fpr),pct(z.fnr)]}));
+function chart(index,model){
+  const X=x=>52+390*x,Y=y=>230-210*y;
+  let content='<svg viewBox="0 0 462 276" width="100%" role="img" aria-label="'+(index?'精确率召回率曲线':'ROC 曲线')+'">';
+  for(let i=0;i<=5;i++){
+    const n=i/5,x=X(n),y=Y(n);
+    content+='<path stroke="#dbe4e2" fill="none" d="M52 '+y+'H442 M'+x+' 20V230"/><text x="43" text-anchor="end" y="'+(y+4)+'">'+fmt(n,1)+'</text><text x="'+x+'" text-anchor="middle" y="247">'+fmt(n,1)+'</text>';
+  }
+  const base=Y(m.counts.positives/m.counts.pairs);
+  content+='<path d="'+(index?'M52 '+base+'H442':'M52 230L442 20')+'" stroke="#728683" stroke-dasharray="4 4"/>';
+  for(const [k,color] of [['TREE','#b36b26'],[model,'#096b64']]){
+    const points=data.curves[k][index].map(([x,y])=>fmt(X(x),2)+','+fmt(Y(y),2)).join(' ');
+    content+='<polyline points="'+points+'" stroke="'+color+'" stroke-width="1.8" opacity=".86" fill="none" stroke-linejoin="round"/>';
+  }
+  return content+'<text x="247" y="269" text-anchor="middle">'+(index?'召回率':'假阳性率')+'</text><text transform="translate(13 125) rotate(-90)" text-anchor="middle">'+(index?'精确率':'真正率')+'</text></svg>';
+}
+function show(){
+  const k=el('model').value,z=v[k],p=z.classification;
+  el('facts').innerHTML=columns.map((key,i)=>'<div><small>'+heads[i]+'</small><b>'+fmt(z[key])+'</b></div>').join('');
+  el('roc').innerHTML=chart(0,k);el('pr').innerHTML=chart(1,k);
+  table('conf',['实际行为','预测未投递','预测投递'],[['未投递',num(p.tn),num(p.fp)],['已投递',num(p.fn),num(p.tp)]]);
+  el('threshold').textContent='阈值 '+fmt(p.threshold,6)+'，精确率 '+pct(p.precision)+'，召回率 '+pct(p.recall)+'，F1 为 '+fmt(p.f1)+'。';
+}
+for(const k of Object.keys(v)) el('model').add(new Option(label(k),k));
+el('model').value='N2';el('model').addEventListener('change',show);show();
+el('foot').textContent=data.run+'　·　主流程耗时 '+fmt(data.costs.total_seconds,1)+' 秒，进程峰值 '+fmt(data.costs.process_peak_mib,1)+' MiB。'+data.hashes+' 个原文件摘要未变。仅用于历史投递验证，独立测试关闭。';
+</script>
+</html>

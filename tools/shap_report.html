@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>择岗 · 原始 LightGBM 的 SHAP 解释</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f7;color:#173447;font:16px/1.8 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer{max-width:1140px;margin:auto;padding:0 30px}
+header{background:#102f42;color:white;border-bottom:5px solid #59cbb6}
+header>div{padding-top:36px;padding-bottom:31px}
+header p{margin:0;color:#d7e8ee;max-width:870px}
+.kicker{font-size:14px;letter-spacing:.06em;color:#9ee3d6}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,41px);margin:9px 0 14px;line-height:1.3}
+h2{font-size:24px;line-height:1.45;margin-bottom:15px}h2 span{color:#09766c;font-size:16px;margin-right:16px}
+h3{margin:24px 0 7px;font-size:19px}p{max-width:970px;margin:10px 0}b,strong{color:#006759}
+nav{display:flex;gap:14px 25px;flex-wrap:wrap;padding:16px 0;font-size:14px;border-bottom:1px solid #c4d4da}
+a,summary{color:#096c66;font-weight:600;text-underline-offset:4px}summary{cursor:pointer}
+section{padding:31px 0;border-bottom:1px solid #c4d4da}details{margin:16px 0;font-size:15px}
+small,.note,footer{font-size:14px;line-height:1.7;color:#506977}td small{display:block;font-size:12px}
+.callout{background:#e5f3ef;border-left:4px solid #08786e;padding:14px 20px;margin:18px 0 8px}
+.formula{background:#fff;padding:16px 20px;border:1px solid #d4e2e5;font-size:17px;overflow-wrap:anywhere}
+.scroll{overflow:auto;margin:15px 0}
+table{border-collapse:collapse;width:100%;background:white;white-space:nowrap;text-align:right;font-size:15px}
+th,td{padding:9px 14px;border-bottom:1px solid #dfebef}th{background:#e3ecef;color:#385160;font-size:14px}
+th:first-child,td:first-child{text-align:left}tbody tr:hover{background:#eff8f6}
+.labels{display:flex;gap:5px 10px;flex-wrap:wrap;margin:17px 0 11px}
+label{display:block;padding:7px 15px;border:1px solid #adc4c8;border-radius:5px;background:#fff;color:#365769;font-size:15px;cursor:pointer}
+label:hover{border-color:#08786e}svg{width:100%;height:auto;display:block;margin:14px 0;border:1px solid #d3e1e5}
+.switch{width:1px;height:1px;position:absolute;opacity:0}.panel{display:none}
+#view-pair:checked~.view-pair,#view-user:checked~.view-user,#view-within:checked~.view-within,
+#case-TP:checked~.case-TP,#case-FP:checked~.case-FP,#case-TN:checked~.case-TN,#case-FN:checked~.case-FN{display:block}
+#view-pair:checked~.labels [for=view-pair],#view-user:checked~.labels [for=view-user],
+#view-within:checked~.labels [for=view-within],#case-TP:checked~.labels [for=case-TP],
+#case-FP:checked~.labels [for=case-FP],#case-TN:checked~.labels [for=case-TN],
+#case-FN:checked~.labels [for=case-FN]{background:#086e66;color:white;border-color:#086e66}
+.switch:focus-visible~.labels{outline:2px solid #33868e;outline-offset:3px}
+.readout{margin:14px 0;font-size:15px}.choose{position:relative}
+footer{padding-top:24px;padding-bottom:50px}
+@media(max-width:780px){main,header>div,footer{padding-left:16px;padding-right:16px}body{font-size:15px}
+section{padding:24px 0}h2{font-size:21px}label,th,td{font-size:14px;padding:7px 10px}
+.panel,.plot{overflow-x:auto}.panel svg,.plot svg{width:860px}nav{gap:6px 15px}}
+@media print{body{background:white;font-size:11pt}header{background:white;color:#102f42}header p,.kicker{color:#173447}
+nav,.labels,details,.switch{display:none}.panel{display:block!important;break-inside:avoid}
+svg,.scroll{break-inside:avoid}h2,h3{break-after:avoid}header>div,main,footer{padding:0}section{padding:16px 0}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="kicker">择岗　 /　 历史投递研究　 03　　 LIGHTGBM · TREE SHAP</div>
+<h1>模型为什么把这个岗位排在前面？</h1>
+<p>在 674 名求职者的 72,894 条验证记录中，经历与岗位正文的相似度、薪资区间是否重叠，对模型原始分数的平均影响最大。具体到某一次排序，主导差异的特征可能完全不同。</p>
+</div></header>
+<main>
+<nav><a href="#global">全局排名</a><a href="#group">七组特征</a><a href="#local">预测案例</a><a href="#compare">同人两岗</a><a href="#missing">正文缺失</a><a href="#check">数值核对</a></nav>
+<section id="global">
+<h2><span>01</span>哪些特征最影响分数？</h2>
+<p>模型预测一条历史人岗记录是否出现过投递。把每次预测的 35 项贡献分别取绝对值，再按样本求平均，就能比较各项通常能把原始分数推多远。方向要看右侧分布。</p>
+{{GLOBAL}}
+<p class="note">右图每行按特征取值分低、中、高三档，相同取值保留在同一档，二元变量可能只有两档。每种颜色对应一行小直方图，中心是零贡献。色带厚度按该特征中最大箱频数归一化后取平方根。左右两端分别汇入小于 −0.30 和大于 +0.30 的尾部。</p>
+<p><b>切换统计口径。</b> 人岗对平均让每行权重相同。用户等权先在每个人内部求均值，避免候选特别多的用户主导结果。同人波动先减去这个人的平均贡献，再取绝对值并按用户等权平均，用于观察同一个人换岗时哪些贡献变化大。</p>
+<div class="callout">经历长度在总体排名第 3，同人波动排第 11。同一个人的经历长度保持不变，但它在树中的贡献仍会随其他输入改变。贡献波动与排序准确率是两个不同的问题。</div>
+<details><summary>查看 35 列完整排名、分裂次数与贡献方向</summary>{{COLUMNS}}
+<p class="note">精确为零的贡献不计入正负占比。对数长度使用 ln(1 + 字符数)，正文相似度只使用规范化后前 96 字。薪资区间宽度为岗位薪资上限与下限之比的对数。部分未知数值填 0，配合未知标志解释。</p></details>
+<h3>读懂方向，先把缺失值分开</h3>
+<div class="scroll"><table>
+<thead><tr><th>特征</th><th>取值或状态</th><th>验证行数</th><th>该项平均有符号贡献</th></tr></thead>
+<tbody>
+<tr><td>薪资区间重叠</td><td>重叠</td><td>34,005</td><td>+0.06590</td></tr>
+<tr><td>薪资区间重叠</td><td>已知且不重叠</td><td>28,706</td><td>−0.06546</td></tr>
+<tr><td>薪资区间重叠</td><td>信息未知</td><td>10,183</td><td>−0.05590</td></tr>
+<tr><td>学历等级差</td><td>低于最低要求</td><td>6,386</td><td>−0.26298</td></tr>
+<tr><td>学历等级差</td><td>恰好达到</td><td>29,919</td><td>+0.03971</td></tr>
+<tr><td>学历等级差</td><td>高于最低要求</td><td>23,915</td><td>+0.00702</td></tr>
+<tr><td>学历等级差</td><td>信息未知</td><td>12,674</td><td>+0.03195</td></tr>
+</tbody></table></div>
+<p class="note">各行只汇总对应特征自身的贡献。薪资未知时“重叠”编码也为 0，学历未知时“等级差”填 0。不能直接把前者解释为薪资不符，或把后者解释为刚好达标。</p>
+</section>
+<section id="group">
+<h2><span>02</span>文本、岗位属性和薪资匹配排在前三</h2>
+<p>把标题与正文的四项相似度合并为文本组。薪资下限和区间宽度描述岗位本身，归入岗位属性。薪资匹配组只记录期望与岗位之间的重叠、缺口、偏低及未知状态。</p>
+<div class="plot">{{GROUPS}}</div>
+<details><summary>与原有逻辑回归的整组消融对照</summary>
+<p>以前的 ALL 逻辑回归曾删除一组特征并重训。下表的正差表示保留该组时成绩更高。所有 NDCG 区间都跨零。该实验使用另一个模型，标题和正文也分别移除，不能用来给 TREE 的贡献排名做直接验证。</p>
+{{ABLATION}}</details>
+</section>
+<section id="local">
+<h2><span>03</span>从基准值逐项算到预测结果</h2>
+<p>每组自动选择分数最接近该组中位数的样本，并列按固定人岗键顺序。查看绿色、橙色各项如何改变原始分，再看它落在阈值的哪一侧。</p>
+<p class="formula"><b>原始分 z</b> = −1.94450 + 35 项带符号贡献之和　　<b>模型分数</b> = 1 / (1 + e<sup>−z</sup>)</p>
+{{LOCAL}}
+<div class="callout"><b>以 FN 漏判为例。</b> 岗位最高薪资比求职者期望下限低约 28.57%。薪资缺口比例贡献 −0.28175，区间不重叠贡献 −0.10325。虽然岗位薪资下限这一项贡献 +0.10752，最终得分仍只有 0.10463，低于 0.11782。历史记录显示这位求职者投递了。</div>
+<p class="note">基准原始分转换为 0.12515。贡献单位为对数几率，贡献 +0.10 不能直接解读成分数增大 10 个百分点。各项解释模型的当前输出，不代表求职者真实动机。图中的加入顺序用于读图。</p>
+</section>
+<section id="compare">
+<h2><span>04</span>两个岗位都过了分类阈值，为什么前十名仍没命中？</h2>
+{{RANK}}
+<p><b>影响最大的差异是学历。</b> A 的学历要求刚好达到，B 的要求高一个等级。学历等级差给 A 带来 +0.27600 的相对贡献。B 的标题与经历更相似，追回 0.05982。所有差异合计为 +0.23561，转换后两者的分数相差 0.03633。</p>
+<p>这位求职者实际投递的最高分岗位也只排第 30。固定阈值可以判断某一对是否预测为投递，却无法保证已投递岗位排在同一人的前十名。</p>
+</section>
+<section id="missing">
+<h2><span>05</span>正文缺失的 37 个正例，为什么漏判了 35 个？</h2>
+<p>原模型从未用“正文缺失”标志分裂，只翻转这个标志，72,894 个分数都不变。正文为空时，另外三列也会变成零。这正是区分直接标志和相关输入的关键。</p>
+<div class="scroll"><table>
+<thead><tr><th>正文相关输入</th><th>37 个缺失正例的平均贡献</th></tr></thead>
+<tbody><tr><td>正文长度（对数）</td><td>−0.34368</td></tr>
+<tr><td>经历与正文相似度</td><td>−0.12047</td></tr>
+<tr><td>意向与正文相似度</td><td>−0.01556</td></tr>
+<tr><td>正文缺失标志</td><td>0.00000</td></tr>
+<tr><td><b>带符号合计</b></td><td><b>−0.47971</b></td></tr></tbody></table></div>
+<h3>同一个人投递过的其他岗位</h3>
+<p>37 个正例中有 34 个能找到同一人的有正文投递记录，且意向城市命中、学历不足和学历未知三个状态相同。它们涉及 28 人和 476 条不同的对照记录。每个缺失正例等权，另一侧按匹配到的记录取均值，允许重复使用。</p>
+<p>这 34 条的平均模型分数为 <b>0.08352</b>，对照侧为 <b>0.13201</b>。原始分平均相差 −0.49584，其中四项正文特征的平均贡献差合计 −0.48833。薪资和其他岗位条件仍可能不同。</p>
+<h3>保留所有候选，模拟把正文清空</h3>
+<p>用同一个模型、同一套阈值重新打分。对原本有正文的 72,338 对，按原特征规则重设上述四列。原本缺失的 556 对保持不变。另抽 256 对清空原始文本再重算，得到相同的 35 列特征。</p>
+<div class="scroll"><table>
+<thead><tr><th>全体验证集</th><th>AUC</th><th>AP</th><th>NDCG@10</th><th>命中数</th><th>误报数</th><th>分类召回率</th></tr></thead>
+<tbody><tr><td>原始输入</td><td>0.57598</td><td>0.17075</td><td>0.25064</td><td>6,828</td><td>37,359</td><td>69.66%</td></tr>
+<tr><td>模拟清空正文</td><td>0.55973</td><td>0.15635</td><td>0.23661</td><td>472</td><td>2,359</td><td>4.82%</td></tr></tbody>
+</table></div>
+<div class="callout">原本有正文且投递的 9,765 对中，达到阈值的数量从 6,826 降到 470。负例分数也普遍下降，所以误报数一起下降。召回率受整批分数下移和固定阈值共同影响。全量清空是极端输入实验，不能推断现实中补写正文会增加多少投递。</div>
+</section>
+<section id="check">
+<h2><span>06</span>解释能否还原模型？</h2>
+<p>72,894 条记录逐行核对。基准值加全部贡献与原始分的最大误差为 4.88 × 10<sup>−15</sup>，经过 sigmoid 转换后与存档的最大误差为 4.44 × 10<sup>−16</sup>。</p>
+<p>有 1 条原模型得分恰等于阈值。重构结果比阈值低约 4.16 × 10<sup>−17</sup>。所有分类、样本选择和排序都沿用原始分数，按大于或等于阈值判为投递。</p>
+</section>
+</main>
+<footer>原始模型 history-v1 / TREE　·　110 棵树　·　35 列输入　·　完整验证集　·　未使用独立测试成绩</footer>
+</body>
+</html>

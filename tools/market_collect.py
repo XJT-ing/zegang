@@ -94,9 +94,13 @@ def allowed(url):
     return policy.can_fetch("*", url)
 
 
+LOCAL_SCRATCH = Path(__file__).resolve().parents[1] / "Dataset" / "market" / ".refresh"
+
+
 def private_folder():
     path = Path(os.environ["TEMP"]).absolute()
-    if path.resolve() != path or Path(r"D:\AI\temp") not in path.parents:
+    local_run = path.parent == LOCAL_SCRATCH and re.fullmatch(r"zegang_refresh_[a-f0-9]{32}", path.name)
+    if path.resolve() != path or (Path(r"D:\AI\temp") not in path.parents and not local_run):
         raise ValueError("请先将 TEMP 设为 D 盘指定临时目录下的独立任务子目录")
     path.mkdir(exist_ok=True, parents=True)
     return path
@@ -134,7 +138,7 @@ def browser(folder):
             except (OSError, StopIteration):
                 time.sleep(.2)
         else:
-            raise RuntimeError("Edge 无法启动")
+            raise RuntimeError(f"{exe.name} 无法启动，返回码 {proc.poll()}")
         with connect(address, proxy=None, open_timeout=10, max_size=8_000_000) as ws:
             serial = 0
 

@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import stat
+import subprocess
 from uuid import uuid4
 
 
@@ -15,12 +16,20 @@ def scratch():
     base = Path(r"D:\AI\temp")
     if os.name != "nt":
         raise OSError("请在配置了 jobmatch 的 Windows 电脑运行")
-    for parent in (base.parent, base):
-        if parent.is_symlink() or parent.is_junction() or parent.resolve() != parent:
+    def make_run(folder):
+        if folder.resolve() != folder or folder.is_symlink() or folder.is_junction():
             raise ValueError("请确认临时目录没有重定向")
-        parent.mkdir(exist_ok=True)
-    root = base / ("zegang_refresh_" + uuid4().hex)
-    root.mkdir(exist_ok=False)
+        folder.mkdir(parents=True, exist_ok=True)
+        run = folder / ("zegang_refresh_" + uuid4().hex)
+        run.mkdir(exist_ok=False)
+        return run
+    try:
+        root = make_run(base)
+    except PermissionError:
+        # A restricted workspace can write to the private, Git-ignored market area.
+        from tools.market_collect import LOCAL_SCRATCH
+        base = LOCAL_SCRATCH
+        root = make_run(base)
     keys = ("TEMP", "TMP", "TMPDIR", "XDG_CACHE_HOME", "JOBLIB_TEMP_FOLDER", "SQLITE_TMPDIR",
             "MPLCONFIGDIR", "NUMBA_CACHE_DIR", "PIP_CACHE_DIR", "PYTHONPYCACHEPREFIX", "HF_HOME")
     before = {k: os.environ.get(k) for k in keys}
@@ -58,6 +67,13 @@ def scratch():
             print("临时目录有链接或占用项，已保留", root)
 
 
+def classroom(check=False):
+    """Use the two finished HTML files, without contacting employers."""
+    root = Path(__file__).resolve().parents[1]
+    subprocess.run(["node", "tools/study_classroom.cjs", "--verify" if check else "--write"],
+                   cwd=root, check=True)
+
+
 def refresh(check=False):
     from tools.market_collect import CHINA, SOURCES, collect, private_folder
     from tools.market_details import enhance
@@ -74,6 +90,7 @@ def refresh(check=False):
         report = evaluate(feed)
         if checked_html() != single(bundle(feed)[0]).encode("utf8"):
             raise ValueError("择岗.html 与当前岗位库或界面版本不同，请运行 python -B -m tools.build_portable。")
+        classroom(check=True)
         print("离线自检通过，择岗.html 与当前岗位库一致", report["version"], report["jobs"], "个岗位。未访问招聘网站或修改快照。")
         return
     listings, verified = folder/"listings", folder/"verified"
@@ -96,6 +113,7 @@ def refresh(check=False):
     print(f"本轮新增 {stats['added']}，重新核验 {stats['refreshed']}，沿用有效记录 {stats['kept']}，"
           f"过期 {stats['expired']}，撤回 {stats['withdrawn']}。", flush=True)
     package()
+    classroom()
     print("本机更新完成。请按任意键关闭窗口，保存草稿后重新打开择岗.html。"
           "如需同步线上网站，请另行运行“发布岗位更新.cmd”。二维码保持不变。", flush=True)
 

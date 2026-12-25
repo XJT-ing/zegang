@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>择岗 · 四种分类器的验证对照与超参数搜索</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f7;color:#193746;font:16px/1.75 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer{max-width:1140px;margin:auto;padding:0 30px}
+header{background:#123345;border-bottom:5px solid #64cbb0;color:white}
+header>div{padding-top:35px;padding-bottom:34px}
+header p{max-width:970px;color:#d6e9ed}
+.kicker{color:#a2dfcb;font-size:14px;letter-spacing:.09em}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(27px,4vw,40px);line-height:1.4;margin:11px 0}
+h2{font-size:24px;line-height:1.5;margin:0 0 12px}
+h2 span{color:#08786e;font-size:15px;margin-right:15px}
+h3{font-size:19px;margin:20px 0 8px}
+p{margin:9px 0;max-width:985px}
+nav{display:flex;gap:10px 27px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #c9d7dc}
+a,summary,b{color:#086c63;font-weight:600;text-underline-offset:4px}
+summary{cursor:pointer}
+nav,details{font-size:15px}
+details{margin:17px 0}
+section{padding:28px 0;border-bottom:1px solid #c9d7dc}
+.scroll,.plot{overflow-x:auto;margin:14px 0}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:14px;background:white}
+th,td{padding:10px 13px;border-bottom:1px solid #d5e2e6}
+th{background:#e3edef;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tbody tr:hover{background:#eef8f6}
+.note,footer{font-size:14px;color:#536c75}
+.callout{border-left:4px solid #08786e;background:#e4f2ed;padding:14px 20px;margin:17px 0}
+.plot svg{display:block;width:100%;height:auto;border:1px solid #dae3e7}
+footer{padding-top:20px;padding-bottom:48px}
+@media(max-width:780px){main,header>div,footer{padding-left:16px;padding-right:16px}h2{font-size:21px}body{font-size:15px}
+.plot svg{width:900px}th,td{padding:8px 10px}nav{gap:5px 16px}}
+@media print{body{background:white;font-size:11pt}header{background:white;color:#153546}header p,.kicker{color:#153546}
+main,header>div,footer{padding:0}nav{display:none}.plot,.scroll{break-inside:avoid}h2,h3{break-after:avoid}
+th,td{font-size:9pt;padding:5px}section{padding:13px 0}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="kicker">择岗　 /　 历史投递研究　 04　　 模型比较与参数冻结</div>
+<h1>随机森林 {{PRIMARY}} 入选独立测试主方案</h1>
+<p>同一批 72,894 对验证候选上，AUC 从 0.57598 升至 0.58260，前十召回率从 23.82% 升至 25.16%。换成二分类问题，按各自阈值判别时，随机森林少误报 5,105 对，同时多漏判 663 对。</p>
+<p>本页仅含验证结果。已冻结模型和阈值，独立测试尚未执行。</p>
+</div></header>
+<main>
+<nav><a href="#fixed">固定参数</a><a href="#search">搜索结果</a><a href="#decision">选模依据</a><a href="#ci">配对区间</a><a href="#cases">错误案例</a><a href="#lock">冻结清单</a></nav>
+<section id="fixed">
+<h2><span>01</span>先固定训练样本和特征，比较四种算法</h2>
+<p>目标是预测历史人岗记录中有无投递。训练集 3,146 名用户、330,649 对，验证集 674 名用户、72,894 对，两边人员不交叉。四种模型均使用全部训练样本、原始等权 N0 和同一顺序的 35 列输入。只有逻辑回归使用训练集拟合的标准化参数。</p>
+{{FIXED}}
+<p class="note">用户 AUC 只统计正负样本都有的 665 人。NDCG@10 和 Recall@10 按至少有一次投递的 671 人等权平均，同分取平均收益。AUC 和 AP 使用全部验证行。</p>
+<div class="plot">{{FIXCURVE}}</div>
+<p>固定配置下，随机森林的三项主指标最高，拟合也最慢。单棵决策树的 AUC 最低。四种算法各自只代表这次设定的数据、特征和参数。</p>
+</section>
+<section id="search">
+<h2><span>02</span>增加 27 组配置后，哪一组在各自算法中领先？</h2>
+<p>把原配置也纳入选择。按完整精度的验证 AUC 选出各模型最佳 N0，若并列，再依次看 AP、NDCG@10 和事先保存的编号顺序。参数表在训练前生成，种子为 42。四类模型的新配置预算分别为 3、6、6、12。</p>
+<div class="plot">{{SEARCH}}</div>
+{{BEST}}
+<p>决策树 DT02 和 DT06 的最小叶样本数分别是 30 和 100，最终生成完全相同的树和分数，按编号选 DT02。随机森林 RF02 相对固定版 RF00 的 AUC 提升约 0.00175，AP 略低 0.00004。调参带来的额外收益仍有不确定性。</p>
+<details><summary>展开 32 次训练的参数、耗时和完整指标</summary>
+<p>DT 和 RF 的“叶最少”指最小叶样本数。RF 的采样是每次分裂时考虑的特征数量或比例。GB 为 LightGBM。最后一项 GB_N3 是独立的权重组合对照。</p>
+{{ALL}}
+</details>
+<details open><summary>查看各算法最佳配置的 ROC 和 PR 曲线</summary><div class="plot">{{BESTCURVE}}</div></details>
+</section>
+<section id="decision">
+<h2><span>03</span>为什么选择 {{PRIMARY}}？</h2>
+<p>候选池包括原 TREE、四种算法各自 AUC 最高的 N0、上轮 N1 至 N3 和新增的 GB_N3。先要求 AP 和 NDCG@10 均不低于原 TREE，再按 AUC 等指标排序。若没有符合要求且 AUC 更高的方案，保留原 TREE。</p>
+{{SELECT}}
+<div class="callout"><b>入选参数</b>　{{PARAMS}}，Gini 分裂，训练集按原始样本等权使用。每棵树采用有放回抽样。RF02 在预定候选池中的 AUC 也最高。</div>
+<p>LightGBM 的 GB10 把 AUC 提高到 0.57894，但 AP 比原 TREE 低约 0.00014，没通过预设条件。这个条件用于执行事先约定的取舍，不能证明 AP 有稳定下降。</p>
+<p>GB10 换用 N3 权重后，AUC 变为 0.57285，AP 和 NDCG@10 也降低。N3 保持正负类总权重不变，浏览负例单条权重为无浏览记录负例的四倍。这一组合没有表现出额外收益。</p>
+</section>
+<section id="ci">
+<h2><span>04</span>改善集中在哪些指标？</h2>
+<div class="plot">{{INTERVALS}}</div>
+<p>{{CHANGE}} 整体 AUC 和前十召回率的配对区间在零以上。AP、NDCG@10 和用户等权 AUC 的区间均包含零。</p>
+<p class="note">每次整体抽取 674 名用户，保留个人全部候选。两个模型共享同一次抽样，按用户出现次数重算全局指标。区间是验证集上的探索性结果，未计入重训、配置筛选及多重比较的额外不确定性。</p>
+<details><summary>展开固定模型、调参、特征与权重对照的配对区间</summary>{{PAIRS}}</details>
+<h3>排在前十与判为投递，是两个问题</h3>
+{{CLASS}}
+<p>Recall@10 只看每个人排名最靠前的十个岗位。表中的分类召回率由阈值决定。RF02 采用较高的数值阈值，两个模型的分数尺度也不同。分类召回率从 69.66% 降到 62.90%，但把更多投递岗位排进前十仍然可能。</p>
+<details><summary>展开 37 组分数的阈值、混淆矩阵与 F1</summary>
+<p>每个模型各自取完整验证集 F1 最大时的最低阈值。分数达到阈值就判为投递。分数未经概率校准。B2 和 R 是旧的 4 列、20 列特征参照，N1 至 N3 是上轮负例对照。</p>
+{{THRESHOLDS}}</details>
+</section>
+<section id="cases">
+<h2><span>05</span>新模型修正了上一阶段的错误吗？</h2>
+<p>保持原 TREE 的四个分类案例和同一人的两岗不变。每列是对应模型的连续分数。</p>
+{{CASES}}
+<p>在原漏判案例中，RF02 的 160 棵树给出的叶节点正类比例平均为 0.10798，仍低于其原定阈值 0.12617。逻辑回归 LR01 对这一条判为投递，符合历史记录。两岗比较中，RF02 仍将未投递的 A 排在已投递的 B 前面。</p>
+<p>在同一条漏判记录上，DT02 先判断经历与正文相似度不超过 0.02856，再判断学历不足标志为 0、薪资缺口比例超过 0.20004、居住城市匹配，最后进入分数为 0.08906 的叶节点。</p>
+<details><summary>原始 LightGBM 与 GB10 的 35 项 SHAP 强度变化</summary>
+<p>强度为全体验证行的平均绝对贡献，单位是原始对数几率。TREE 的基准值为 −1.94450，GB10 为 −1.94203。两版排名前三都为经历与正文相似度、薪资重叠和经历长度。此表只解释两个 LightGBM 模型，随机森林另按多树输出解释。</p>
+{{ATTRS}}</details>
+</section>
+<section id="lock">
+<h2><span>06</span>冻结 11 个待测配置</h2>
+<p class="callout">{{HOLDOUT}}</p>
+<p>预定主比较为 {{PRIMARY}} 减原 TREE。所有模型继续使用原训练集参数和各自的验证阈值。验证样本不并入训练。拟测试时先按键统一生成预测，再关联标签。当前没有独立测试成绩。</p>
+<p class="note">主搜索进程运行 {{TIME}} 秒，峰值工作集 {{MEMORY}} MiB，另计验证回放、配对重抽与解释。模型最多使用两个训练线程，串行执行。上述结论限于历史投递记录。</p>
+</section>
+</main>
+<footer>择岗 · 历史投递研究 / 阶段 4　　离线汇总，不含逐行人岗键与简历原文。</footer>
+</body>
+</html>
