@@ -50,6 +50,12 @@
 
 [独立测试结论与区间图](results/classroom/历史投递实验.md)　·　[11 个模型的指标](results/classroom/模型指标与变化.csv)　·　[预定配对比较](results/classroom/预定配对区间.csv)
 
+### 机器学习预测实验室
+
+[本机实验室源码与使用说明](prediction_lab/README.md)展示从数据清洗、35 项特征到模型对照、预测和错误分析的过程。可以先预测后揭示验证记录，也可以只改虚构求职者的学历或薪资，观察四个模型如何给两个岗位打分。实验室预测的是历史投递行为，工作台的岗位排序另有规则。
+
+实验室依赖未公开的冻结模型、词表和验证存档。仅下载仓库可查阅实现与上方汇总，不能直接启动推理。公开工作台和课堂页可以独立使用。
+
 岗位为定期核验的样本，可能过期或撤回。实际可见数量随日期变化。缺少书面证据不能说明一个人没有相关能力。投递请以原始招聘页面为准。
 
 ## 本地运行和复核
@@ -91,6 +97,7 @@ node --test tests/classroom.test.cjs
 | --- | --- |
 | [docs](docs/) | Pages 入口、离线缓存脚本、固定二维码和课堂实验页 |
 | [workbench](workbench/) | 浏览器交互、个人贡献识别、推荐、接续、Word 导出和本机服务 |
+| [prediction_lab](prediction_lab/) | 本机实验室的前端、只读服务、冻结模型推理与贡献核验 |
 | [vendor/pdfjs](vendor/pdfjs/) | 随网页分发的 [PDF.js](https://github.com/mozilla/pdf.js) 离线组件及中文字符映射，见[授权声明](vendor/pdfjs/NOTICE.txt) |
 | [tools](tools/) | 清洗、EDA、训练与迁移、岗位更新、发布及复现实验脚本 |
 | [extension](extension/) | 用户主动选择岗位内容的浏览器扩展原型 |

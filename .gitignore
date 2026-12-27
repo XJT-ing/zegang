@@ -24,6 +24,25 @@
 !/workbench/bay.svg
 !/workbench/index.html
 !/workbench/sample.txt
+# Local research UI and inference source only. Archives and screenshots stay private.
+!/prediction_lab/
+!/prediction_lab/README.md
+!/prediction_lab/__init__.py
+!/prediction_lab/__main__.py
+!/prediction_lab/archive.py
+!/prediction_lab/engine.py
+!/prediction_lab/research.py
+!/prediction_lab/server.py
+!/prediction_lab/static/
+!/prediction_lab/static/features.js
+!/prediction_lab/static/index.html
+!/prediction_lab/static/lab.css
+!/prediction_lab/static/lab.js
+!/prediction_lab/static/mark.svg
+!/prediction_lab/static/review.js
+!/prediction_lab/static/study.css
+!/prediction_lab/static/study.js
+!/prediction_lab/static/views.js
 !/tools/
 !/tools/*.py
 !/tools/*.ps1

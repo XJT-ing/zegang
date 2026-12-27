@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>择岗 · 机器学习预测实验室</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/lab.css">
+  <link rel="stylesheet" href="/study.css">
+  <script type="module" src="/lab.js"></script>
+</head>
+<body>
+  <header>
+    <div class="shell top">
+      <div class="brand"><img src="/mark.svg" width="34" height="34" alt=""><b>择岗</b><h1>机器学习预测实验室</h1></div>
+      <nav aria-label="研究入口">
+        <button data-page="overview"><span data-icon="file"></span>数据集概览</button>
+        <button data-page="features"><span data-icon="grid"></span>特征工程</button>
+        <button data-page="models"><span data-icon="GB10"></span>模型实验对照</button>
+        <button data-page="predict" aria-pressed="true"><span data-icon="switch"></span>交互预测</button>
+        <button data-page="shap"><span data-icon="plot"></span>SHAP 解释</button>
+        <button data-page="errors"><span data-icon="history"></span>错误案例</button>
+      </nav>
+      <span class="local"><i></i>本机运行</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div id="notice" role="alert" hidden></div>
+    <div id="loading" role="status">正在读取模型与特征定义…</div>
+    <div id="study" hidden></div>
+    <div class="line modebar" id="modebar" hidden>
+      <div class="pair" role="group" aria-label="实验模式">
+        <button data-mode="compare" aria-pressed="true"><span data-icon="switch"></span>双岗对照</button>
+        <button data-mode="history" aria-pressed="false"><span data-icon="history"></span>历史回放</button>
+      </div>
+      <span id="tip"></span>
+    </div>
+    <div id="comparison" class="layout" hidden>
+      <aside class="inputs">
+        <section class="panel user">
+          <div class="line">
+            <h2><span data-icon="adjust"></span>求职者条件</h2>
+            <button class="link" id="reset"><span data-icon="reset"></span>重置</button>
+          </div>
+          <div class="persona">
+            <div class="avatar" data-icon="person"></div>
+            <div><strong>数据分析</strong><small>虚构档案 · 同城 · 工龄 2 年</small></div>
+          </div>
+          <fieldset><legend>学历</legend><div class="choices" id="degrees"></div></fieldset>
+          <label for="pay">期望月薪 <small>元 / 月</small></label>
+          <select id="pay"></select>
+          <div class="bio"><b>个人经历</b><p id="experience"></p></div>
+        </section>
+        <section class="panel postings">
+          <h2><span data-icon="briefcase"></span>对照岗位</h2>
+          <div id="jobs"></div>
+          <small>均要求 1 年经验，点击岗位查看职责。</small>
+        </section>
+      </aside>
+      <div class="results">
+        <section class="panel scores" aria-labelledby="heading">
+          <div class="line"><h2 id="heading">四模型预测</h2>
+            <div class="scoreNote" id="live" role="status"></div>
+          </div>
+          <div id="scores" class="scroll"></div>
+          <div class="key">
+            <span><i class="tick"></i>分类阈值</span>
+            <span><i class="dot"></i>预测投递</span>
+            <span><i class="dot hollow"></i>预测未投递</span>
+            <span id="baseNote">分差基准为本科，月薪 8,001–10,000 元</span>
+          </div>
+        </section>
+        <section class="panel explore" aria-label="模型解释">
+          <div class="line tools">
+            <div id="views" role="group" aria-label="查看依据">
+              <button data-view="shap" aria-pressed="true"><span data-icon="plot"></span>SHAP 贡献</button>
+              <button data-view="features" aria-pressed="false"><span data-icon="grid"></span>35 维特征</button>
+              <button data-view="path" aria-pressed="false"><span data-icon="path"></span>决策路径</button>
+              <button data-view="forest" aria-pressed="false"><span data-icon="trees"></span>森林响应</button>
+            </div>
+            <div id="which" class="pair" role="group" aria-label="解释岗位">
+              <button data-job="0" aria-pressed="true">A 岗</button>
+              <button data-job="1" aria-pressed="false">B 岗</button>
+            </div>
+          </div>
+          <div id="explainer"></div>
+        </section>
+      </div>
+    </div>
+    <div id="history" class="layout" hidden>
+      <aside class="panel sample">
+        <div class="line"><h2><span data-icon="file"></span>验证样本</h2>
+          <button id="restart" class="link"><span data-icon="reset"></span>重新回放</button>
+        </div>
+        <div id="picker" class="choices" role="group" aria-label="选择验证样本"></div>
+        <div class="persona"><div class="avatar" data-icon="person"></div>
+          <div><strong>匿名求职者</strong><small>历史验证集 · 单个人岗对</small></div>
+        </div>
+        <dl id="facts"></dl>
+        <div class="privacy"><span data-icon="lock"></span>仅展示脱敏后的匹配关系。模型使用归档的 35 维特征进行预测。</div>
+      </aside>
+      <div class="results">
+        <section class="panel playback">
+          <div class="line"><h2>历史投递回放</h2><div id="steps"></div></div>
+          <div id="predictions" class="scroll"></div>
+          <div id="action" class="line" role="status"></div>
+        </section>
+        <section id="reason" class="panel" hidden></section>
+      </div>
+    </div>
+    <footer><span>历史投递模型 · 冻结版本 2026.12.25</span><span>分数仅反映模型对投递行为的判断，不能用于估计录用概率。</span></footer>
+  </main>
+</body>
+</html>
