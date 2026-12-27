@@ -1,7 +1,7 @@
 /* Six research pages share the prediction page's font, colors and shell. */
 .top{gap:32px;justify-content:space-between}
 .top .local{margin-left:0}
-nav{gap:clamp(8px,1.15vw,18px)}
+nav{gap:clamp(8px,1.15cqw,18px)}
 nav button{padding-inline:5px;font-size:14px;gap:6px}
 nav button svg{width:16px;height:16px}
 .modebar{margin-top:13px;font-size:13px;color:var(--muted)}
@@ -34,7 +34,7 @@ nav button svg{width:16px;height:16px}
 .definitions p+p{border-color:#949be0}
 .definitions p:last-child{border-color:#abc1ce}
 .portion{display:flex;align-items:center;gap:12px;justify-content:flex-end}
-.portion svg{width:7vw;height:8px;stroke:none;color:#0e9c89}
+.portion svg{width:7cqw;height:8px;stroke:none;color:#0e9c89}
 .methodLine{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .methodLine button,.method strong{flex:none;color:var(--a)}
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-bottom:1px solid var(--line);padding-bottom:13px}
@@ -96,11 +96,11 @@ nav button svg{width:16px;height:16px}
 .caseScore.total strong{font-family:var(--mono)}
 .gapTable th:last-child{width:24%}
 .footline{margin-top:14px}
-@media (min-width:1100px) and (max-width:1250px){
+@container lab (min-width:1100px) and (max-width:1250px){
   nav button svg{display:none}
   .top{gap:18px}
 }
-@media(max-width:1099px){
+@container lab (max-width:1099px){
   .top{gap:12px}
   .top .local,nav button svg{display:none}
   nav{gap:8px;margin-left:0}
@@ -113,7 +113,7 @@ nav button svg{width:16px;height:16px}
   .stage span,.definitions p{font-size:13px}
   .six td span,.six em{margin-left:5px;font-size:12px}
 }
-@media(max-width:940px){
+@container lab (max-width:940px){
   .top{display:block;padding-top:12px}
   nav{justify-content:space-between;flex-wrap:wrap;gap:3px}
   nav button{height:38px}
@@ -127,7 +127,7 @@ nav button svg{width:16px;height:16px}
   .methodLine,#study .line{flex-wrap:wrap}
   .globalStudy{grid-template-columns:1fr;gap:8px}
 }
-@media(max-width:660px){
+@container lab (max-width:660px){
   .definitions>div:first-of-type,.flow,.classDetail{grid-template-columns:1fr}
   nav button{width:32%}
   #tip{display:none}
@@ -136,4 +136,71 @@ nav button svg{width:16px;height:16px}
   .methodLine{display:block}
   .modebar{margin-block:10px}
   .modebar .pair{width:100%;justify-content:space-evenly}
+}
+
+/* Give short tables the spare height without moving their tabs or stretching long lists. */
+@container lab (min-height:540px) {
+  #viewport #study:has(.dictionary,.totals,.globalStudy,.insight),
+  #study .sheet:has(.dictionary,.totals,.globalStudy,.insight){
+    display:flex;flex-direction:column;flex:1 0 auto;
+  }
+  .sheet>.scroll:has(.dictionary,.totals),.sheet:has(.insight)>.scroll{
+    display:flex;flex:1 0 auto;
+  }
+  .dictionary thead,.totals thead,.sheet:has(.insight) .metricTable thead{height:3em}
+  .globalStudy{flex:1 0 auto}
+  .globalStudy>div{display:flex;flex-direction:column;height:100%}
+  .importance{flex:auto}
+}
+@container lab (max-height:970px) {
+  .paired th,.paired td{padding-block:6px}
+  .methodLine{padding-block:15px}
+  #study .sheet:has(.metricTable) .topic{margin:6px 0 0}
+  .topic+.scroll .metricTable{margin-top:4px}
+  .sheet:has(.topic) .metricTable :is(th,td){padding-block:clamp(4px,4cqh - 28px,10px)}
+  .sheet .six :is(th,td){padding-block:clamp(8px,5cqh - 26px,22px)}
+}
+@container lab (max-height:850px) {
+  .sectionTitle{margin:14px 0 12px}
+  #study .panel+.panel,#study .flow+.panel{margin-top:12px}
+  .stage b{font-size:30px;margin-block:5px}
+  .research th,.research td{padding-block:9px}
+  .paired th,.paired td{padding-block:5px}
+  .methodLine{padding-block:10px}
+  .definitions>div:first-of-type{margin-block:12px}
+  .modebar{margin-top:7px}
+  .layout{margin-top:6px}
+}
+@container lab (max-height:770px) {
+  .modebar+.layout{margin-top:5px}
+  .sectionTitle h2{font-size:19px}
+  .filters{padding-bottom:8px}
+  .filters button{padding-block:6px}
+  .research,.note,#study .topic{margin-top:8px}
+  .research th,.research td{padding-block:7px}
+  .paired th,.paired td{padding-block:3px}
+  .method{margin-block:8px}
+  .importance{padding-block:6px}
+  #study details{padding-top:8px}
+  .panel.methodLine{padding:0;border:0;background:none;box-shadow:none}
+  .sheet:has(.topic) .metricTable :is(th,td){padding-block:3px}
+}
+@container lab (max-height:750px) {
+  .definitions>div:first-of-type{margin-block:6px;gap:12px}
+  .definitions b{margin-bottom:2px}
+  .definitions p{padding-left:9px;line-height:1.55;font-size:13px}
+  .stage b{font-size:25px;margin-block:3px}
+  .totals th,.totals td{padding-block:5px}
+}
+@container lab (max-height:700px) {
+  .modebar{margin-top:3px}
+  .modebar+.layout{margin-top:3px}
+  .sectionTitle{margin:9px 0}
+  .sectionTitle h2{font-size:18px}
+  #study .panel+.panel,#study .flow+.panel{margin-top:8px}
+  .research th,.research td{padding-block:5px}
+  .paired th,.paired td{padding-block:2px}
+  .sheet .metricTable code{margin-top:0}
+  .importance{padding-block:4px}
+  .globalStudy aside{margin-top:12px;padding:15px}
 }

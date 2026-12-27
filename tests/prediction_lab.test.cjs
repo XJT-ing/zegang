@@ -86,9 +86,27 @@ test('offline prediction lab on loopback', {skip:!local,timeout:90000}, async t=
   };
   const checkLayout=async()=>{
     const overflow=await page.evaluate(()=>Array.from(document.querySelectorAll(
-      'body,.layout,.scroll,.metric>div,.panel,.barRow,.tools,.pair,.route,.node,.choices,.family,.audit>div'
+      'body,.shell,.layout,.scroll,.metric>div,.panel,.barRow,.tools,.pair,.route,.node,.choices,.family,.audit>div'
     )).filter(el=>el.clientWidth && el.scrollWidth>el.clientWidth+2).map(el=>el.className || el.tagName));
     assert.deepEqual(overflow,[],JSON.stringify(page.viewportSize())+' layout: '+JSON.stringify(overflow));
+  };
+  const checkFrame=async selector=>{
+    const frame=await loc('#screen').boundingBox();
+    const controls=await loc('.framing').boundingBox();
+    const {width,height}=page.viewportSize();
+    assert.ok(Math.abs(frame.width-frame.height*16/9)<1);
+    assert.ok(frame.y>=100 && frame.y+frame.height<=height && frame.x>=0 && frame.x+frame.width<=width);
+    assert.ok(controls.y+controls.height<frame.y);
+    assert.equal((await loc('header').boundingBox()).y,frame.y);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight-window.innerHeight),0);
+    const viewport=await loc('#viewport').boundingBox();
+    const items=await loc(selector).all();
+    assert.ok(items.length,selector);
+    for(const item of items) {
+      const box=await item.boundingBox();
+      assert.ok(box && box.y>=viewport.y-1 && box.y+box.height<=frame.y+frame.height+1,
+                width+'x'+height+' clipped '+selector);
+    }
   };
   t.diagnostic('Chrome '+browser.version());
   await page.goto(url);
@@ -98,6 +116,18 @@ test('offline prediction lab on loopback', {skip:!local,timeout:90000}, async t=
   await checkLayout();
   const original=['0.758582','0.684111','0.147866','0.147866','0.157892','0.174536','0.157148','0.169213'];
   await numbers(original);
+  for(const [width,height] of [[1920,1080],[1840,1068],[1536,864],[1280,720],[1366,768]]) {
+    await page.setViewportSize({width,height});
+    await checkFrame('.inputs,.scores,.audit');
+  }
+  await page.keyboard.press('h');
+  assert.equal(await loc('#pointer').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'pointer');
+  const cursor=selector=>loc(selector).evaluate(el=>getComputedStyle(el).cursor);
+  assert.equal(await cursor('#reset'),'none');
+  assert.equal(await cursor('#pointer'),'pointer');
+  await loc('#pointer').click();
+  assert.equal(await cursor('#reset'),'pointer');
   await click('硕士');
   await visible('0.815779');
   await numbers(['0.815779','0.666873','0.147866','0.147866','0.208971','0.173416','0.210409','0.173170']);
@@ -122,6 +152,7 @@ test('offline prediction lab on loopback', {skip:!local,timeout:90000}, async t=
   await checkLayout();
   await shot('path');
   await click('森林响应');
+  await checkFrame('.grove,.counts');
   assert.deepEqual(await loc('.counts b').allTextContents(),['80','62','18']);
   for(const [kind,n] of [['up',80],['same',62],['down',18]]) assert.equal(await loc('.grove .'+kind).count(),n);
   await shot('forest');
@@ -154,10 +185,12 @@ test('offline prediction lab on loopback', {skip:!local,timeout:90000}, async t=
   assert.equal(await loc('nav button').count(),6);
   await click('数据集概览');
   await visible('473,034');
+  await checkFrame('.flow,.totals,.definitions');
   await checkLayout();
   await shot('overview');
   await click('特征工程');
   await visible('文本相似度 · 4 项');
+  await checkFrame('.dictionary');
   const fields=[];
   for(let i=0;i<7;i++){
     await loc('[data-group]').nth(i).click();
@@ -268,6 +301,7 @@ test('offline prediction lab on loopback', {skip:!local,timeout:90000}, async t=
     await visible('0.815779');
   }
   await page.setViewportSize({width:1024,height:768});
+  assert.equal(await loc('.framing').isVisible(),false);
   await click('决策路径');
   await checkLayout();
   await click('历史回放');
@@ -286,9 +320,19 @@ test('offline prediction lab on loopback', {skip:!local,timeout:90000}, async t=
   await visible('揭示六条真实记录');
   await blind();
   assert.equal(await loc('.six tbody td b').count(),24);
+  await page.setViewportSize({width:1840,height:1068});
+  await checkFrame('.six');
   await click('揭示六条真实记录');
   await visible('第 9 名');
   await visible('第 38 名');
+  const frame=await loc('#screen').boundingBox();
+  await page.keyboard.press('End');
+  assert.ok(await loc('#viewport').evaluate(el=>el.scrollTop>0));
+  await checkFrame('.caseScores,.gapTable tbody tr:nth-child(2)');
+  assert.deepEqual(await loc('#screen').boundingBox(),frame);
+  await page.keyboard.press('Home');
+  assert.equal(await loc('#viewport').evaluate(el=>el.scrollTop),0);
+  await page.setViewportSize({width:1024,height:768});
   await shot('case');
   const [higher,lower]=comparison.codes.map(code=>batch[code].RF02.score);
   assert.ok(higher>lower);

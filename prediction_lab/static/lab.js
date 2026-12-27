@@ -144,6 +144,7 @@ function go(page,mode='compare') {
   $('tip').textContent=mode==='compare'?'修改学历或月薪，自动重算两个岗位。':'随机编号仅在本轮有效。先运行模型，再揭示记录。';
   selected('page',page);
   selected('mode',mode);
+  $('viewport').scrollTop=0;
   window.scrollTo(0,0);
   if(page==='errors' || mode==='history') startRound();
   else if(!state.data) reset();
@@ -206,6 +207,29 @@ function dispatch(e) {
     renderStudy();
   }
 }
+function bindFraming() {
+  const toggle=$('pointer');
+  toggle.onclick=()=>{
+    const hidden=$('screen').classList.toggle('hidePointer');
+    toggle.setAttribute('aria-pressed',String(hidden));
+    toggle.querySelector('span').textContent=hidden?'显示网页指针':'隐藏网页指针';
+  };
+  document.addEventListener('keydown',e=>{
+    if(e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing ||
+       e.target.matches('input,textarea,[contenteditable]') || !toggle.offsetWidth) return;
+    if(e.key.toLowerCase()==='h' && !e.repeat) {
+      e.preventDefault();
+      toggle.focus({preventScroll:true});
+      toggle.click();
+    }
+    // Revealing the cases replaces the focused button, so target the inner scroll area explicitly.
+    if((e.key==='Home'||e.key==='End') && !e.target.matches('select,.bars,.featureScroll')) {
+      e.preventDefault();
+      const viewport=$('viewport');
+      viewport.scrollTop=e.key==='Home'?0:viewport.scrollHeight;
+    }
+  });
+}
 function bind() {
   all('[data-icon]').forEach(span=>{span.innerHTML=icon(span.dataset.icon);});
   $('jobs').innerHTML=config.jobs.map(jobCard).join('');
@@ -232,6 +256,7 @@ function bind() {
   });
   document.addEventListener('click',dispatch);
 }
+bindFraming();
 run('setup',{},result=>{
   config=result;
   run('study',{},data=>{
